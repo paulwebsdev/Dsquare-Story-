@@ -1,178 +1,91 @@
-# DSquareWeb Product Specification (Working v1)
+# DSquareWeb Build Tracker
 
-## 1. Identity
+Status date: 2026-12-02
 
-- Product: DSquareWeb Stories
-- Domain: dsquareweb.name.ng
-- Tagline: Where Every Story Finds Its Reader.
-- Audience: Global, mobile-first readership and writers.
-- Core promise: Discover stories, read freely, publish original work, connect with creators, and access transparent monetization when eligible.
+## Current infrastructure
+- [x] Repository: paulwebsdev/Dsquare-Story-
+- [x] Dedicated Supabase project exists: Dsquare-Story- (eu-central-1, ACTIVE_HEALTHY), separate from PaulNova.
+- [x] Public project URL and publishable-key configuration identified; credentials are not committed.
+- [x] URL-only image requirement documented: every image uses a public HTTPS URL; no raw uploads or platform image storage.
+- [x] Initial database schema applied and verified.
+- [x] RLS enabled on all eight public application tables.
+- [x] Security advisor returned no findings.
+- [x] Foreign-key indexes added after performance review.
+- [x] Next.js/TypeScript/Tailwind app foundation committed.
+- [x] Responsive homepage, discovery and category routes committed.
+- [x] Sign-up, sign-in, email callback and password reset routes committed.
+- [x] Light/dark theme and responsive navigation committed.
+- [x] Render blueprint and GitHub Actions workflow committed.
+- [ ] Confirm GitHub Actions typecheck/lint/build passes.
+- [ ] Configure Supabase URL and publishable key in Render environment.
+- [ ] Confirm Render deployment and map dsquareweb.name.ng.
 
-## 2. Account model
+## Phase 1 — Product and architecture
+- [x] Product specification, architecture and master tracker.
 
-One account can act as both reader and writer. Admin permissions are separate and must never be self-assigned by users.
+## Phase 2 — Application foundation
+- [x] Next.js App Router and TypeScript project structure.
+- [x] Tailwind CSS, global styles and environment template.
+- [x] Git ignore rules, Render blueprint and GitHub Actions workflow.
+- [ ] Production build verified by CI.
 
-### Reader capabilities
-- Browse featured, trending, newest and category-based stories.
-- Read free chapters.
-- Follow writers.
-- Like and comment on stories/chapters.
-- Save stories and maintain reading progress/history.
-- Share public story links.
-- Receive in-app notifications.
-- Purchase/use D-Coins when coin sales are enabled.
-- Send gifts/tips where enabled.
+## Phase 3 — Brand and design system
+- [x] DSquareWeb visual identity and text logo.
+- [x] Forest-green, cream and gold design direction.
+- [x] Typography, buttons, navigation and reusable story card styling.
+- [x] Responsive navigation for mobile and desktop.
+- [x] Light/dark mode with saved preference.
+- [x] URL-only image policy; no upload controls or binary storage.
 
-### Writer capabilities
-- Create and edit story drafts.
-- Publish stories and chapter sequences.
-- Set title, synopsis, category, tags, cover image URL and content rating. All images throughout the platform are URL-only; no raw image uploads.
-- View story-level readership and engagement analytics.
-- Manage followers and public author profile.
-- Apply for monetization when eligibility rules are met.
-- View creator earnings and withdrawal history when approved.
+## Phase 4 — Database and backend
+- [x] Separate Supabase project.
+- [x] Profiles and controlled profile creation on Auth signup.
+- [x] Categories, tags, stories and story-tag relationships.
+- [x] Chapters, reading progress and bookmarks.\n- [x] Premium chapter SELECT policy and reading-progress story/chapter integrity checks.\n- [x] Safe public chapter catalog view exposes only published chapter metadata, never premium chapter body text.\n- [x] Migration `20261202002000_protect_premium_chapters_and_reading_progress.sql` applied and committed.\n- [x] Migration `20261202003000_add_public_chapter_catalog_view.sql` applied and committed.
+- [x] RLS on every public application table.
+- [x] Foreign-key indexes and policy cleanup.
+- [x] Social, notifications, moderation and finance tables deliberately deferred to later phases.
 
-### Admin capabilities
-- Review, feature, unfeature, hide or remove stories.
-- Manage categories, tags, reports and moderation actions.
-- Review monetization applications.
-- Configure eligibility thresholds, coin packages, promotions and reward campaigns.
-- Review payment evidence and manually approve/reject withdrawal requests.
-- Inspect immutable transaction records and audit logs.
-- Suspend accounts and handle appeals.
+## Phase 5 — Authentication
+- [x] Sign-up and sign-in forms connected to Supabase Auth.
+- [x] Email confirmation callback.
+- [x] Forgot-password and reset-password forms.
+- [x] Profile row auto-created on signup.
+- [ ] Profile editor, session-aware account menu and protected account pages.
 
-## 3. Main navigation
+## Phase 6 — Homepage and discovery
+- [x] Responsive homepage and category directory.
+- [x] Category-specific pages.
+- [x] Story title search.
+- [x] Published story queries from Supabase.
+- [x] SEO metadata, robots and sitemap.
+- [ ] Story detail/chapter reader and creator publishing studio in later phases.
 
-- Home
-- Discover
-- Categories
-- Write / Creator Studio
-- Community
-- D-Coins / Wallet
-- Notifications
-- Profile
 
-Navigation must adapt to authentication and account permissions. Admin tools are shown only to authorized administrators.
+## Phase 7 — Story reading experience (implementation complete 2026-12-02)
+- [x] Public story detail page with synopsis, author, category, rating and published chapter list.
+- [x] Chapter reader with previous/next navigation.
+- [x] Reader text-size controls.
+- [x] Reader theme follows the site's light/dark theme.
+- [x] Bookmark/save action backed by the user's own Supabase bookmark row.
+- [x] My Library page with continue-reading and saved-story shelves.
+- [x] Reading position records the latest chapter in the existing reading_progress table.
+- [x] Add scroll-depth progress updates, save reading percentage and resume at the saved position.
+- [x] Tighten RLS: anonymous readers cannot query premium chapter rows; progress writes must reference a chapter belonging to the same story.
+- [x] GitHub Actions typecheck, lint and production build passed on commit `e113d2060872064ae3579db0aff8b13caa6ca3a0`.\n- [x] Render production build succeeded for the same commit; service rollout confirmation is pending.
+- [x] Phase 7 implementation complete; all reader routes, progress/bookmarks, chapter catalog and premium-content protections are committed.\n- [ ] Live browser/mobile acceptance test requires at least one real published story and chapter; database currently has no profiles, stories or chapters. Re-test after Phase 8 creates the first story.
 
-## 4. Story taxonomy
+## Verification notes
+- Supabase table listing confirmed all eight public tables and RLS enabled.
+- Security advisor returned an empty lint list.
+- Performance advisor identified missing FK indexes; corrective migration applied.
+- The app is committed to GitHub. It is not yet confirmed deployed or passing CI until workflow results are checked.
 
-Initial categories:
-- Romance
-- Action & Adventure
-- Horror
-- Mystery & Suspense
-- Fantasy & Supernatural
-- Comedy
-- Drama
-- Science Fiction
-- African Stories
-- True-Life Stories
 
-Categories and tags are admin-configurable.
+## 14. Delivery status (2026-12-02)
 
-## 5. Reading experience
-
-- Story detail page with cover, synopsis, author, category, tags, status and chapter list.
-- Chapter reader with readable typography, adjustable font size, light/dark reading themes and previous/next chapter navigation.
-- Save reading progress and resume reading.
-- Bookmark/save stories.
-- Clearly identify free and paid chapters.
-- Paid chapter access is disabled until real payment/coin accounting and refund rules are ready.
-
-## 6. Publishing experience
-
-- Draft, preview, publish and edit workflows.
-- Stories contain ordered chapters.
-- Autosave can be added after core draft persistence works.
-- Validate title, synopsis, category and chapter content.
-- Every image on the platform (logo, avatars, story covers, chapter artwork, banners, thumbnails and promotional artwork) must be supplied as a public HTTPS URL. No image upload controls, raw image files, data URLs or platform image storage. Store only URLs and metadata; validate and render safely with fallbacks.
-- Provide content warnings/ratings and report controls.
-- Writers retain authorship; platform terms and takedown/appeal process must be published before public launch.
-
-## 7. Community and discovery
-
-- Follow/unfollow writers.
-- Like/unlike stories and comments with one active like per user per target.
-- Comments with reporting and moderation.
-- Save/bookmark stories.
-- Trending and recommendation ranking should be explainable and based on genuine activity; protect against spam and manipulation.
-- Paid promotion is visibly labelled as sponsored/promoted.
-- Never sell fake followers, likes, views or comments.
-
-## 8. D-Coins and creator economy
-
-D-Coins are an internal virtual currency, not cash and not a promise of cash value.
-
-Potential uses:
-- Unlock premium chapters.
-- Send virtual gifts and tips.
-- Promote stories and profiles.
-- Highlight comments.
-
-Rules:
-- Keep the D-Coin ledger separate from the real-money creator earnings ledger.
-- Purchased D-Coins are not withdrawable or user-transferable in the initial design.
-- Coin-funded promotions pay the platform and buy labelled visibility, not artificial engagement.
-- Gifts, tips and paid chapter purchases may generate creator earnings only under a published revenue-share policy.
-- Do not enable paid coin purchases until pricing, payment verification, refunds, consumer terms, fraud controls and local legal/tax review are ready.
-- Initial payment handling may be manual bank-transfer verification; never store card details.
-- All balance changes must be represented by append-only ledger transactions, not editable balance fields.
-
-## 9. Creator monetization
-
-Proposed application thresholds (admin-configurable; not automatic approval):
-- 1,000 genuine followers.
-- 5,000 genuine story likes.
-- 10,000 valid story views.
-- 5 published stories.
-- Account at least 30 days old.
-- Good account standing and original content.
-- Verified email; identity verification before withdrawals.
-
-Eligibility is subject to quality, originality, fraud and policy review. Views or followers alone do not guarantee income.
-
-Potential earning sources:
-- Share of funded advertising revenue.
-- Paid chapter revenue share.
-- Reader gifts and tips.
-- Writer subscriptions.
-- Funded competitions and sponsored campaigns.
-- Approved referral/ambassador campaigns.
-
-The platform must only distribute revenue it has actually received or a campaign budget that has actually been funded. No guaranteed per-view earnings before there is a funded reward pool.
-
-Initial illustrative shares discussed:
-- Advertising creator pool: 40% of eligible net ad revenue.
-- Paid chapters: 70% writer / 30% platform.
-These are proposals only; final percentages must account for payment fees, taxes, refunds, fraud, hosting and operating costs before launch.
-
-## 10. Wallets and withdrawals
-
-- D-Coin wallet: purchased/earned/spent coin ledger.
-- Creator earnings wallet: pending, available, paid and reversed real-money amounts.
-- Separate transaction types and permissions.
-- Withdrawal requests are manually reviewed initially.
-- Minimum payout, supported payout regions, verification, fees, timelines and dispute process must be published before monetization launches.
-- No user may withdraw purchased D-Coins directly.
-
-## 11. Trust, safety and moderation
-
-- Report story, chapter, comment, profile and user.
-- Admin moderation queue and action history.
-- Anti-spam and rate limits.
-- Protect against fake views, fake follows and coordinated engagement.
-- Plagiarism/originality policy and copyright takedown process.
-- Age-appropriate content labels and clear community rules.
-- Audit sensitive admin actions and all financial ledger changes.
-
-## 12. Launch strategy
-
-Launch the useful reading and publishing core first. Keep D-Coins purchases, paid chapters and creator withdrawals behind feature flags until accounting, payment verification, legal terms, moderation and fraud controls are tested.
-
-## 13. Non-goals for initial release
-
-- No mandatory paid AI API.
-- No image uploads anywhere in the platform; all images are public URLs and no image binaries are stored by DSquareWeb.
-- No fake-engagement marketplace.
-- No automatic cash rewards without funded revenue.
-- No public launch of coin sales or withdrawals before financial controls are ready.
+- Reader experience (Phase 7) is implemented, including protected premium chapter bodies and reading progress.
+- Writer Studio MVP (Phase 8) now creates story drafts, tags, content warnings and published chapters; profile editing is available. Full existing-draft editing, preview/autosave and analytics remain follow-up work.
+- Community MVP (Phase 9) includes follows, story likes, comments and reports. Reply UI, comment likes, sharing and moderation tools remain follow-up work.
+- Notification MVP (Phase 10) includes database-generated follow/like/comment/reply events and a read/unread feed.
+- D-Coin purchases, paid chapter unlocks, paid promotions and creator withdrawals are not enabled.
