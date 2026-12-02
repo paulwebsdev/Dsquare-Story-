@@ -140,13 +140,17 @@ Finish writer edit/preview and analytics, add comment replies/share/unread badge
 - [x] Render deployment dep-dc88hae3l95c73a5gko0 for commit 31337ce72aeea0dae87b823e8888127c71a3e74e reached LIVE.
 - [ ] Browser/mobile acceptance tests and trusted-admin role verification remain pending.
 
-## Legacy Naija Story Hub migration — approved direction
-- [x] User approved migrating the 128 published Blogger posts from Naija Story Hub into DSquareWeb.
-- [x] Legacy story bodies will be static content files in GitHub, not Supabase rows; Blogger-hosted public image URLs will be preserved.
-- [x] Legacy stories will be attributed to the official DSquare Stories publisher profile/account.
-- [x] Supabase remains for reader accounts, follows, bookmarks, reading progress, likes, comments and other dynamic community data; new writer-created stories continue through Writer Studio.
-- [ ] Obtain the complete Blogger export/feed containing all 128 posts. The XML pasted in chat so far was partial/truncated and cannot safely supply all story bodies.
-- [ ] Extract, sanitize (remove injected scripts/ads), normalize chapters/series, and validate story titles, dates, labels and Blogger image URLs.
-- [ ] Add legacy static-content loader/routes and show DSquare Stories as author across story cards, detail pages, search and categories.
-- [ ] Import and verify all 128 stories without duplicates; run reader and mobile acceptance tests.
-- [ ] Complete DSquare Stories account signup and email verification for paulbamigbaye@gmail.com; trusted admin status must be granted separately through Supabase Auth app_metadata, never through public profile editing.
+## Legacy Naija Story Hub migration — implementation complete
+- [x] User approved migration of all 128 published Blogger posts.
+- [x] Full Blogger XML export parsed and validated: 128 unique posts, all 128 cover-image URLs preserved.
+- [x] Grouped into 9 story series with 128 chapters; original story text, chapter titles, dates, source URLs, labels and Blogger-hosted image URLs retained.
+- [x] Removed injected scripts, iframes, embeds and unsafe HTML attributes from imported story content.
+- [x] Added `legacy-stories-grouped.json` to the repository root (static GitHub content; not Supabase).
+- [x] Added `src/lib/legacy-stories.ts` archive loader. Chapter sequence numbers are normalized from their order in each series so incomplete Blogger numbering does not break reader routes.
+- [x] Integrated legacy stories into homepage, Discover, title search, African Stories category, story detail pages, chapter reader and sitemap.
+- [x] Added DSquare Stories archive publisher page at `/writer/dsquare-stories`; all imported story detail pages identify DSquare Stories as publisher.
+- [x] Added legacy chapter reader font-size controls and responsive story-image styling.
+- [x] GitHub Actions run for commit `4d0c952e480db61643c4ec8884052747b2d0a2d1` passed install, typecheck, lint and production build.
+- [x] Render deployment `dep-dc89bj8i8sms73a122rg` for commit `4d0c952e480db61643c4ec8884052747b2d0a2d1` reached LIVE.
+- [ ] Browser/mobile acceptance tests on the live site remain pending because the external browser check could not load the Render URL.
+- [ ] Complete DSquare Stories account signup and email verification for paulbamigbaye@gmail.com. The static publisher page works independently; account-based Writer Studio publishing and trusted admin permissions remain separate setup steps.
