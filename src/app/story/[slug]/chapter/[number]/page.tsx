@@ -6,7 +6,7 @@ export default async function ChapterPage({params}:{params:Promise<{slug:string;
  const {slug,number}=await params;const n=Number(number);if(!Number.isInteger(n)||n<1)notFound();
  const db=await createClient();if(!db)notFound();
  const {data:story}=await db.from("stories").select("id,title,slug").eq("slug",slug).eq("status","published").maybeSingle();if(!story)notFound();
- const {data:chapters}=await db.from("chapters").select("id,chapter_number,title,is_premium").eq("story_id",story.id).eq("is_published",true).order("chapter_number");
+ const {data:chapters}=await db.from("published_chapter_catalog").select("id,chapter_number,title,is_premium").eq("story_id",story.id).order("chapter_number");
  const list=chapters||[];const index=list.findIndex(c=>c.chapter_number===n);if(index<0)notFound();const chapter=list[index];
  let body="";if(!chapter.is_premium){const {data}=await db.from("chapters").select("body").eq("id",chapter.id).maybeSingle();body=data?.body||"";}
  return <div className="reader-shell"><div className="reader-top"><Link href={`/story/${slug}`}>← {story.title}</Link><span>Chapter {chapter.chapter_number} of {list.length}</span></div><ChapterReader storyId={story.id} storySlug={slug} chapterId={chapter.id} chapterNumber={chapter.chapter_number} title={chapter.title} body={body} premium={chapter.is_premium} previous={list[index-1]?.chapter_number||null} next={list[index+1]?.chapter_number||null}/></div>;
