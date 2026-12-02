@@ -1,9 +1,12 @@
 "use client";
 import {useEffect,useState} from "react";
+import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 import {WriterStudio} from "@/components/writer-studio";
 import {ModerationDashboard} from "@/components/moderation-dashboard";
 
+// Supabase rows are dynamically shaped by the selected columns.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row=Record<string,any>;
 const NAV=[
  ["overview","Overview","⌂"],["stories","Stories","▤"],["chapters","Chapters","▥"],["users","Users","♙"],["writers","Writers","✎"],["categories","Categories","▦"],["tags","Tags","#"],["moderation","Moderation","⚑"],["publishing","Create & edit","✎"],["featured","Featured content","★"],["notifications","Notifications","♧"],["analytics","Analytics & reports","▥"],["coins","D-Coins & monetization","◉"],["ads","Advertising","▧"],["support","Support centre","✉"],["settings","Platform settings","⚙"],["security","Security & audit logs","⌑"]
@@ -27,7 +30,6 @@ export function AdminControlCenter(){
  const [coinConfig,setCoinConfig]=useState<Row|null>(null);
  const [form,setForm]=useState({name:"",description:"",tag:"",story_id:"",placement:"homepage",title:"",message:"",subject:"",priority:"normal",status:"open",key:"",value:"{}",url:"",image:"",notes:""});
  const [busy,setBusy]=useState(false);
- const [selectedStory,setSelectedStory]=useState("");
  const [selectedChapter,setSelectedChapter]=useState<Row|null>(null);
  const [search,setSearch]=useState("");
  const [settingDraft,setSettingDraft]=useState<Record<string,string>>({});
@@ -73,6 +75,8 @@ export function AdminControlCenter(){
  useEffect(()=>{const t=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(t)},[]);
  const slug=(v:string)=>v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
  const updateForm=(key:string,value:string)=>setForm(f=>({...f,[key]:value}));
+ // Supabase query builders have varying result types across table operations.
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const run=async(fn:()=>any,success:string,action?:string,target?:string)=>{
   setBusy(true);const result=await fn();if(result.error)setNotice(result.error.message);else{setNotice(success);if(action)await log(action,tab,target);await load()}setBusy(false);
  };
@@ -81,7 +85,10 @@ export function AdminControlCenter(){
  const createTag=(e:React.FormEvent)=>{e.preventDefault();return run(()=>db.from("tags").insert({name:form.tag.trim(),slug:slug(form.tag)}),"Tag created.","tag_created")};
  const createFeatured=(e:React.FormEvent)=>{e.preventDefault();return run(()=>db.from("featured_content").insert({story_id:form.story_id,placement:form.placement,position:featured.length+1,is_active:true}),"Story added to featured content.","featured_added")};
  const createAd=(e:React.FormEvent)=>{e.preventDefault();return run(()=>db.from("ad_campaigns").insert({name:form.title,placement:form.placement,destination_url:form.url||null,image_url:form.image||null,status:"draft"}),"Ad campaign saved as draft.","ad_draft_created")};
+ // JSON settings accept arbitrary JSON values.
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const saveSetting=(key:string)=>{let value:any;try{value=JSON.parse(settingDraft[key]??"{}")}catch{setNotice("Setting value must be valid JSON.");return}return run(()=>db.from("platform_settings").upsert({key,value,updated_at:new Date().toISOString()}),"Platform setting saved.","setting_updated",key)};
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const sendBroadcast=async(e:React.FormEvent)=>{e.preventDefault();if(!broadcast.title.trim()||!broadcast.message.trim())return;setBusy(true);const {data:users,error}=await db.from("profiles").select("id");if(error){setNotice(error.message);setBusy(false);return}const rows=(users||[]).map((u:any)=>({recipient_id:u.id,type:"platform_announcement",message:broadcast.title+": "+broadcast.message,is_read:false}));let failure:any=null;for(let i=0;i<rows.length;i+=500){const {error:e}=await db.from("notifications").insert(rows.slice(i,i+500));if(e){failure=e;break}}if(failure)setNotice(failure.message);else{setNotice("Announcement sent to "+rows.length+" member accounts.");await log("announcement_sent","notifications",undefined,{recipients:rows.length});setBroadcast({title:"",message:""});await load()}setBusy(false)};
  const updateTicket=(id:string,status:string)=>run(()=>db.from("support_tickets").update({status,admin_notes:ticketNote[id]||"",updated_at:new Date().toISOString()}).eq("id",id),"Support ticket updated.","support_ticket_updated",id);
  const updateUser=(p:Row,status:"active"|"restricted"|"suspended")=>run(()=>db.from("admin_user_controls").upsert({user_id:p.id,account_status:status,reason:accountReasons[p.id]||"",updated_at:new Date().toISOString() }),"Platform account status updated. This does not revoke existing login sessions or disable Supabase Auth.","member_status_changed",p.id);
@@ -90,7 +97,7 @@ export function AdminControlCenter(){
  const title=NAV.find(n=>n[0]===tab)?.[1]||"Admin";
 
  return <div className="admin-shell">
-  <aside className="admin-sidebar"><div className="admin-brand"><span>DSQUAREWEB</span><small>ADMIN CONTROL CENTRE</small></div>{NAV.map(([id,label,icon])=><button key={id} className={tab===id?"admin-nav active":"admin-nav"} onClick={()=>{setTab(id);setSearch("")}}><span>{icon}</span>{label}</button>)}<a href="/" className="admin-back">← View website</a></aside>
+  <aside className="admin-sidebar"><div className="admin-brand"><span>DSQUAREWEB</span><small>ADMIN CONTROL CENTRE</small></div>{NAV.map(([id,label,icon])=><button key={id} className={tab===id?"admin-nav active":"admin-nav"} onClick={()=>{setTab(id);setSearch("")}}><span>{icon}</span>{label}</button>)}<Link href="/" className="admin-back">← View website</Link></aside>
   <main className="admin-main"><header className="admin-topbar"><div><span className="eyebrow">DSQUAREWEB / ADMIN</span><h1>{title}</h1></div><button className="button button-outline" onClick={()=>void load()}>↻ Refresh</button></header>
   {notice&&<div className="admin-notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
   {loading?<div className="empty-state">Loading control centre…</div>:<>
