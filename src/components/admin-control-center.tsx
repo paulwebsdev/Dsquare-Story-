@@ -51,7 +51,7 @@ export function AdminControlCenter(){
    db.from("content_reports").select("id",{count:"exact",head:true}).in("status",["open","reviewing"]),
    db.from("chapters").select("id",{count:"exact",head:true}),
    db.from("comments").select("id",{count:"exact",head:true}),
-   db.from("story_views").select("id",{count:"exact",head:true}),
+   db.from("story_views").select("story_id",{count:"exact",head:true}),
    db.from("stories").select("id,title,slug,status,created_at,author_id,category_id").order("created_at",{ascending:false}).limit(200),
    db.from("profiles").select("id,username,display_name,created_at,is_writer").order("created_at",{ascending:false}).limit(200),
    db.from("categories").select("*").order("display_order"),
