@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 type StoryRelation={id:string;title:string;slug:string}|null;
 type ChapterRelation={chapter_number:number;title:string}|null;
-type ProgressRow={updated_at:string;stories:StoryRelation;chapters:ChapterRelation};
+type ProgressRow={updated_at:string;progress_percent:number;stories:StoryRelation;chapters:ChapterRelation};
 type BookmarkRow={created_at:string;stories:StoryRelation};
 export const metadata={title:"My Library"};
 export default async function LibraryPage(){
