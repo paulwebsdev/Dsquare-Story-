@@ -1,0 +1,145 @@
+# DSquareWeb Technical Architecture (Working v1)
+
+## 1. Architecture overview
+
+A modular monolith is the safest first architecture: one web application, one PostgreSQL database, clear domain modules, and server-side authorization. Avoid microservices and paid third-party APIs until scale proves they are necessary.
+
+### Proposed stack
+- Next.js App Router with TypeScript.
+- Tailwind CSS and accessible component primitives.
+- Supabase Auth for identity and PostgreSQL for application data.
+- Render web service for hosting, subject to current plan limits and cold-start/availability trade-offs.
+- Public image URLs for story covers and avatars in v1.
+- Browser-side processing for any future simple utilities; server-side logic for trusted financial and permission-sensitive operations.
+
+## 2. Application modules
+
+- Identity: sign-up, sign-in, sessions, profile.
+- Stories: story metadata, drafts, publishing, chapters.
+- Reading: chapter access, progress, bookmarks.
+- Discovery: categories, tags, featured, trending, search.
+- Community: follows, likes, comments, reports.
+- Notifications: in-app notification feed.
+- Coins: coin packages, purchase verification, spending ledger.
+- Creator economy: eligibility, earnings ledger, payout requests.
+- Promotions: campaign purchase, placement, impressions and reporting.
+- Administration: moderation, configuration, audit trail.
+
+Keep each module in its own application folder/service boundary. Avoid circular dependencies.
+
+## 3. Initial database domains
+
+### Identity and roles
+- profiles: user-facing profile fields linked to auth user ID.
+- user_roles: controlled roles such as admin/moderator; users cannot grant themselves elevated roles.
+- creator_applications: eligibility snapshot, status, reviewer and timestamps.
+
+### Stories and reading
+- categories
+- tags
+- stories
+- story_tags
+- chapters
+- reading_progress
+- bookmarks
+
+### Community
+- follows
+- story_likes
+- comments
+- comment_likes (if comment likes are enabled)
+- notifications
+- reports
+- moderation_actions
+
+### Virtual economy
+- dcoin_packages
+- coin_orders
+- dcoin_ledger (append-only)
+- gifts
+- gift_transactions
+- promotions
+- promotion_impressions
+
+### Creator finance
+- creator_earnings_ledger (append-only)
+- withdrawal_requests
+- payout_records
+- revenue_periods
+- creator_reward_allocations
+
+### Operations
+- platform_settings
+- feature_flags
+- audit_logs
+
+Do not implement all tables in one unreviewed migration. Build and test by module.
+
+## 4. Financial correctness
+
+- Store money as integer minor units (for example, kobo/cents) with an explicit currency code; never use floating point.
+- D-Coins are integer units and have no implicit cash conversion.
+- Use append-only ledger rows for coin and cash movements.
+- A transaction must be atomic and idempotent: retries cannot double-credit or double-spend.
+- Never trust client-submitted balances, prices, creator shares, or eligibility status.
+- Server-side functions validate ownership, balance, item availability and transaction state.
+- Admin adjustments require reason, actor and audit log.
+- Manual payment confirmation must record evidence/reference, reviewer and timestamp.
+- Keep D-Coins and real-money creator earnings in distinct tables and UI.
+
+## 5. Security
+
+- Enable Row Level Security on every exposed Supabase table.
+- Use ownership checks in policies; authenticated status alone is not authorization.
+- Store admin authorization in trusted server-controlled role data, not user-editable profile metadata.
+- Never expose Supabase service-role/secret keys in browser code or NEXT_PUBLIC variables.
+- Keep privileged financial operations server-side.
+- Validate and sanitize user content; render story content safely.
+- Rate-limit authentication, comments, likes, follows, reports and financial actions.
+- Add audit logs for admin and money-related operations.
+- Use HTTPS and secure session handling.
+
+## 6. Images and files
+
+- v1 uses externally hosted public image URLs for covers and avatars, matching the preference to avoid consuming platform storage.
+- Validate URL scheme, size/layout expectations and allowed image types where possible.
+- Use a safe image component with dimensions and fallback.
+- Do not hotlink private or unstable sources. Provide a fallback when an external image disappears.
+- Reconsider storage only if reliability, moderation or performance requires it.
+
+## 7. Search and discovery
+
+- Start with PostgreSQL full-text search and indexed category/tag filters.
+- Trending can use transparent weighted signals such as valid reads, completion, likes and recency.
+- Exclude suspicious traffic and cap the effect of repeated actions.
+- No paid search API required initially.
+
+## 8. Deployment and environments
+
+- Keep development, preview and production environment variables separate.
+- Connect GitHub main branch to Render only after the initial app builds locally/CI.
+- Map dsquareweb.name.ng after the deployment URL and health checks are stable.
+- Never commit .env files, service-role keys, database passwords or payment credentials.
+- Monitor free-tier limits and plan for backups/export.
+
+## 9. Testing requirements
+
+- Unit tests for validation, permissions, eligibility and ledger calculations.
+- Integration tests for auth, story publishing, reading access and transactions.
+- RLS tests proving users cannot edit another user's stories, profile, wallet or earnings.
+- Financial tests for duplicate callbacks, retries, insufficient balances, refunds and reversals.
+- Mobile viewport and accessibility checks.
+- End-to-end tests for reader and writer journeys.
+
+## 10. Implementation order
+
+1. Establish repository conventions, app skeleton and environment example.
+2. Build shared layout and design tokens.
+3. Add auth/profile with RLS.
+4. Add stories, chapters and reading.
+5. Add discovery and community.
+6. Add notifications.
+7. Add D-Coin ledger and admin-controlled manual payment verification.
+8. Add creator earnings ledger and manual withdrawal workflow.
+9. Add moderation/admin controls and feature flags.
+10. Harden, test and launch.
