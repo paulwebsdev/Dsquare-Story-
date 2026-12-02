@@ -89,3 +89,11 @@ Status date: 2026-12-02
 - Community MVP (Phase 9) includes follows, story likes, comments and reports. Reply UI, comment likes, sharing and moderation tools remain follow-up work.
 - Notification MVP (Phase 10) includes database-generated follow/like/comment/reply events and a read/unread feed.
 - D-Coin purchases, paid chapter unlocks, paid promotions and creator withdrawals are not enabled.
+
+
+## 15. Creator tools and engagement polish
+
+- Writers can edit story metadata and chapter content, save drafts, publish/unpublish chapters, preview unpublished content, and see simple engagement metrics.
+- Story views are counted once per authenticated reader per story per UTC day. Anonymous page views are not included in writer analytics in this MVP.
+- Readers can reply in threaded discussions and share story links.
+- Navigation displays an unread notification badge.
