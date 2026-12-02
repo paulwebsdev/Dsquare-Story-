@@ -26,7 +26,7 @@ One account can act as both reader and writer. Admin permissions are separate an
 ### Writer capabilities
 - Create and edit story drafts.
 - Publish stories and chapter sequences.
-- Set title, synopsis, category, tags, cover image URL and content rating.
+- Set title, synopsis, category, tags, cover image URL and content rating. All images throughout the platform are URL-only; no raw image uploads.
 - View story-level readership and engagement analytics.
 - Manage followers and public author profile.
 - Apply for monetization when eligibility rules are met.
@@ -85,7 +85,7 @@ Categories and tags are admin-configurable.
 - Stories contain ordered chapters.
 - Autosave can be added after core draft persistence works.
 - Validate title, synopsis, category and chapter content.
-- Public cover images are entered as URLs initially; validate URL scheme and render safely.
+- Every image on the platform (logo, avatars, story covers, chapter artwork, banners, thumbnails and promotional artwork) must be supplied as a public HTTPS URL. No image upload controls, raw image files, data URLs or platform image storage. Store only URLs and metadata; validate and render safely with fallbacks.
 - Provide content warnings/ratings and report controls.
 - Writers retain authorship; platform terms and takedown/appeal process must be published before public launch.
 
@@ -172,7 +172,7 @@ Launch the useful reading and publishing core first. Keep D-Coins purchases, pai
 ## 13. Non-goals for initial release
 
 - No mandatory paid AI API.
-- No requirement to upload cover images to platform storage.
+- No image uploads anywhere in the platform; all images are public URLs and no image binaries are stored by DSquareWeb.
 - No fake-engagement marketplace.
 - No automatic cash rewards without funded revenue.
 - No public launch of coin sales or withdrawals before financial controls are ready.
