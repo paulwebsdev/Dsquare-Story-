@@ -6,7 +6,7 @@ import {ModerationDashboard} from "@/components/moderation-dashboard";
 
 type Row=Record<string,any>;
 const NAV=[
- ["overview","Overview","⌂"],["stories","Stories","▤"],["chapters","Chapters","▥"],["users","Users","♙"],["writers","Writers","✎"],["categories","Categories","▦"],["tags","Tags","#"],["moderation","Moderation","⚑"],["featured","Featured content","★"],["notifications","Notifications","♧"],["analytics","Analytics & reports","▥"],["coins","D-Coins & monetization","◉"],["ads","Advertising","▧"],["support","Support centre","✉"],["settings","Platform settings","⚙"],["security","Security & audit logs","⌑"]
+ ["overview","Overview","⌂"],["stories","Stories","▤"],["chapters","Chapters","▥"],["users","Users","♙"],["writers","Writers","✎"],["categories","Categories","▦"],["tags","Tags","#"],["moderation","Moderation","⚑"],["publishing","Create & edit","✎"],["featured","Featured content","★"],["notifications","Notifications","♧"],["analytics","Analytics & reports","▥"],["coins","D-Coins & monetization","◉"],["ads","Advertising","▧"],["support","Support centre","✉"],["settings","Platform settings","⚙"],["security","Security & audit logs","⌑"]
 ] as const;
 export function AdminControlCenter(){
  const [db]=useState(()=>createClient());
