@@ -154,3 +154,12 @@ Finish writer edit/preview and analytics, add comment replies/share/unread badge
 - [x] Render deployment `dep-dc89bj8i8sms73a122rg` for commit `4d0c952e480db61643c4ec8884052747b2d0a2d1` reached LIVE.
 - [ ] Browser/mobile acceptance tests on the live site remain pending because the external browser check could not load the Render URL.
 - [ ] Complete DSquare Stories account signup and email verification for paulbamigbaye@gmail.com. The static publisher page works independently; account-based Writer Studio publishing and trusted admin permissions remain separate setup steps.
+
+
+## Admin-first publishing reset — 2026-12-02
+- [x] Removed the imported Blogger stories from homepage, Discover, category pages, story routes, writer archive and sitemap.
+- [x] Removed the static archive JSON and legacy-only reader code from the application repository.
+- [x] Added the existing Writer Studio to the trusted `/admin` dashboard for admin-led story and chapter publishing.
+- [ ] User must create and verify the DSquare Stories login at `/signup`; never request their password in chat.
+- [ ] After signup, grant `app_metadata.role=admin` securely through Supabase Auth administration; do not expose role assignment in profile settings.
+- [ ] Verify admin-only access and story create/publish permissions before publishing.
