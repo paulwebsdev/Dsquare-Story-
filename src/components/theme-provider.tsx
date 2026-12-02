@@ -1,0 +1,5 @@
+'use client';
+import {createContext,useContext,useEffect,useMemo,useState} from "react";
+type Theme="light"|"dark";const C=createContext<{theme:Theme;toggleTheme:()=>void}>({theme:"light",toggleTheme:()=>{}});
+export function ThemeProvider({children}:{children:React.ReactNode}){const [theme,setTheme]=useState<Theme>("light");useEffect(()=>{const t=localStorage.getItem("dsquareweb-theme")==="dark"?"dark":"light";setTheme(t);document.documentElement.classList.toggle("dark",t==="dark");},[]);const value=useMemo(()=>({theme,toggleTheme(){const t=theme==="light"?"dark":"light";setTheme(t);document.documentElement.classList.toggle("dark",t==="dark");localStorage.setItem("dsquareweb-theme",t);}}),[theme]);return <C.Provider value={value}>{children}</C.Provider>;}
+export const useTheme=()=>useContext(C);
