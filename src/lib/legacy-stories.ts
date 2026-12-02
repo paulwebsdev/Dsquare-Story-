@@ -9,7 +9,7 @@ export type LegacyStory = {
   coverImageUrl: string; publishedAt: string; chapterCount: number;
   author: string; synopsis: string; categorySlug: string; categoryName: string;
 };
-const raw = archive as { stories: Omit<LegacyStory, "chapters"> & { chapters: Omit<LegacyChapter, "number">[] }[] };
+const raw = archive as { stories: (Omit<LegacyStory, "chapters"> & { chapters: Omit<LegacyChapter, "number">[] })[] };
 export const legacyStories: LegacyStory[] = raw.stories.map((story) => ({
   ...story,
   chapters: story.chapters.map((chapter, index) => ({
