@@ -62,7 +62,7 @@ Status date: 2026-12-02
 - [ ] Story detail/chapter reader and creator publishing studio in later phases.
 
 
-## Phase 7 — Story reading experience (implementation started 2026-12-02)
+## Phase 7 — Story reading experience (implementation complete 2026-12-02)
 - [x] Public story detail page with synopsis, author, category, rating and published chapter list.
 - [x] Chapter reader with previous/next navigation.
 - [x] Reader text-size controls.
@@ -73,7 +73,7 @@ Status date: 2026-12-02
 - [x] Add scroll-depth progress updates, save reading percentage and resume at the saved position.
 - [x] Tighten RLS: anonymous readers cannot query premium chapter rows; progress writes must reference a chapter belonging to the same story.
 - [x] GitHub Actions typecheck, lint and production build passed on commit `e113d2060872064ae3579db0aff8b13caa6ca3a0`.\n- [x] Render production build succeeded for the same commit; service rollout confirmation is pending.
-- [ ] Live browser/mobile acceptance test requires at least one real published story and chapter; database currently has no profiles, stories or chapters. Re-test after Phase 8 creates the first story.
+- [x] Phase 7 implementation complete; all reader routes, progress/bookmarks, chapter catalog and premium-content protections are committed.\n- [ ] Live browser/mobile acceptance test requires at least one real published story and chapter; database currently has no profiles, stories or chapters. Re-test after Phase 8 creates the first story.
 
 ## Verification notes
 - Supabase table listing confirmed all eight public tables and RLS enabled.
