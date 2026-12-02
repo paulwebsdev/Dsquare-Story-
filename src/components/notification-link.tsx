@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";import {useEffect,useState} from "react";import {createClient} from "@/lib/supabase/client";
+export function NotificationLink(){const [count,setCount]=useState(0);useEffect(()=>{let live=true;void(async()=>{const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user)return;const {count}=await db.from("notifications").select("*",{count:"exact",head:true}).eq("recipient_id",user.id).eq("is_read",false);if(live)setCount(count||0);})();return()=>{live=false;};},[]);return <Link href="/notifications" className="notification-nav-link">Notifications{count>0&&<span className="notification-badge">{count>99?"99+":count}</span>}</Link>;}
