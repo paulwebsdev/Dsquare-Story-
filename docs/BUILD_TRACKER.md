@@ -95,7 +95,7 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Edit, publish, unpublish and delete owned chapter drafts.
 - [x] Preview story and chapter content before publication.
 - [x] Writer metrics for signed-in unique daily story views, likes and writer followers.
-- [x] Daily view de-duplication per authenticated reader/story/day.
+- [x] Daily view de-duplication per authenticated reader/story/day; story authors' own views are excluded.
 - [x] Story sharing via native share sheet or copy-link fallback.
 - [x] Threaded comment replies and reporting individual comments.
 - [x] Unread notification count badge with periodic refresh and auth-state updates.
