@@ -1,0 +1,1 @@
+import {AuthForm} from "@/components/auth-form";export const metadata={title:"Create account"};export default function Page(){return <div className="auth-page"><AuthForm mode="signup"/></div>;}
