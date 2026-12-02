@@ -61,6 +61,20 @@ Status date: 2026-12-02
 - [x] SEO metadata, robots and sitemap.
 - [ ] Story detail/chapter reader and creator publishing studio in later phases.
 
+
+## Phase 7 — Story reading experience (implementation started 2026-12-02)
+- [x] Public story detail page with synopsis, author, category, rating and published chapter list.
+- [x] Chapter reader with previous/next navigation.
+- [x] Reader text-size controls.
+- [x] Reader theme follows the site's light/dark theme.
+- [x] Bookmark/save action backed by the user's own Supabase bookmark row.
+- [x] My Library page with continue-reading and saved-story shelves.
+- [x] Reading position records the latest chapter in the existing reading_progress table.
+- [ ] Add scroll-depth progress updates and verify resume links end-to-end.
+- [ ] Verify RLS behavior for anonymous readers and signed-in owners.
+- [ ] Run CI and verify Render deploy for Phase 7 commits.
+- [ ] Test story detail, chapter reading, bookmark and library on mobile.
+
 ## Verification notes
 - Supabase table listing confirmed all eight public tables and RLS enabled.
 - Security advisor returned an empty lint list.
