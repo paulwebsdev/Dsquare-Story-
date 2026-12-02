@@ -133,3 +133,20 @@ Planned custom domain: `dsquareweb.name.ng`
 
 ## Next batch
 Finish writer edit/preview and analytics, add comment replies/share/unread badge, add moderation controls and rate limits, then run a full test journey with an approved sample story. Keep D-Coin and creator-finance features feature-flagged until accounting, payment, fraud, legal and tax safeguards are ready.
+
+## Latest verification — 2026-12-02 21:10 UTC
+- [x] Phase 12 lint fixes committed: notification feed typing/dependencies (3aff607dc2aaab6e7ff5602baa1fc4ee991f18bc) and writer autosave effect (31337ce72aeea0dae87b823e8888127c71a3e74e).
+- [x] GitHub Actions run #123 / run ID 46970962248 passed install, typecheck, lint and production build.
+- [x] Render deployment dep-dc88hae3l95c73a5gko0 for commit 31337ce72aeea0dae87b823e8888127c71a3e74e reached LIVE.
+- [ ] Browser/mobile acceptance tests and trusted-admin role verification remain pending.
+
+## Legacy Naija Story Hub migration — approved direction
+- [x] User approved migrating the 128 published Blogger posts from Naija Story Hub into DSquareWeb.
+- [x] Legacy story bodies will be static content files in GitHub, not Supabase rows; Blogger-hosted public image URLs will be preserved.
+- [x] Legacy stories will be attributed to the official DSquare Stories publisher profile/account.
+- [x] Supabase remains for reader accounts, follows, bookmarks, reading progress, likes, comments and other dynamic community data; new writer-created stories continue through Writer Studio.
+- [ ] Obtain the complete Blogger export/feed containing all 128 posts. The XML pasted in chat so far was partial/truncated and cannot safely supply all story bodies.
+- [ ] Extract, sanitize (remove injected scripts/ads), normalize chapters/series, and validate story titles, dates, labels and Blogger image URLs.
+- [ ] Add legacy static-content loader/routes and show DSquare Stories as author across story cards, detail pages, search and categories.
+- [ ] Import and verify all 128 stories without duplicates; run reader and mobile acceptance tests.
+- [ ] Complete DSquare Stories account signup and email verification for paulbamigbaye@gmail.com; trusted admin status must be granted separately through Supabase Auth app_metadata, never through public profile editing.
