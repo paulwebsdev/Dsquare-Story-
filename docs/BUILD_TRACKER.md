@@ -87,7 +87,9 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Previous commit `575a13a6c74487788ceb73a8326e46a144e29da6` reached Render LIVE after security-view and index migration.
 - [x] Writer/community/notification application code commit `4208fd30a63f7b7231e73ff37aea2bf6a7ee4a1a` reached Render LIVE; subsequent commits are database-migration files and documentation only.
 - [ ] Latest docs/migration-only auto-deploys must finish; no new application source changes are included in those commits.
-- [ ] Run browser/mobile acceptance tests after latest deployment and first story creation.
+- [x] Latest application commit `0d5c23443a1bbbefb1c477da3c44f5cd736e01c4` passed GitHub Actions (install, typecheck, lint, production build).
+- [x] Latest Render deployment for `0d5c23443a1bbbefb1c477da3c44f5cd736e01c4` reached LIVE at 2026-12-02T12:33:07Z.
+- [ ] Run browser/mobile acceptance tests after first story creation.
 - [ ] Confirm custom domain DNS and TLS for `dsquareweb.name.ng`.
 
 ## Phase 11 — Creator tools and engagement polish (MVP implemented)
@@ -95,6 +97,8 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Edit, publish, unpublish and delete owned chapter drafts.
 - [x] Preview story and chapter content before publication.
 - [x] Writer metrics for signed-in unique daily story views, likes and writer followers.
+- [x] GitHub Actions typecheck, lint and production build passed on the latest application commit.
+- [x] Render latest application deployment is LIVE.
 - [x] Daily view de-duplication per authenticated reader/story/day; story authors' own views are excluded.
 - [x] Story sharing via native share sheet or copy-link fallback.
 - [x] Threaded comment replies and reporting individual comments.
