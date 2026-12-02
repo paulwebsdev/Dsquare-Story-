@@ -90,5 +90,20 @@ Planned custom domain: `dsquareweb.name.ng`
 - [ ] Run browser/mobile acceptance tests after latest deployment and first story creation.
 - [ ] Confirm custom domain DNS and TLS for `dsquareweb.name.ng`.
 
+## Phase 11 — Creator tools and engagement polish (MVP implemented)
+- [x] Edit existing story metadata and cover URL.
+- [x] Edit, publish, unpublish and delete owned chapter drafts.
+- [x] Preview story and chapter content before publication.
+- [x] Writer metrics for signed-in unique daily story views, likes and writer followers.
+- [x] Daily view de-duplication per authenticated reader/story/day.
+- [x] Story sharing via native share sheet or copy-link fallback.
+- [x] Threaded comment replies and reporting individual comments.
+- [x] Unread notification count badge with periodic refresh and auth-state updates.
+- [ ] Anonymous reader analytics, richer time-series analytics and profile-level creator pages remain future work.
+
+## Phase 11 database migrations
+- `20261202012000_writer_analytics_story_views.sql`
+- `20261202013000_index_story_viewer_fk.sql`
+
 ## Next batch
 Finish writer edit/preview and analytics, add comment replies/share/unread badge, add moderation controls and rate limits, then run a full test journey with an approved sample story. Keep D-Coin and creator-finance features feature-flagged until accounting, payment, fraud, legal and tax safeguards are ready.
