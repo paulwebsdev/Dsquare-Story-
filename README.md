@@ -15,7 +15,7 @@ DSquareWeb is planned as a global storytelling and creator community where peopl
 - No mandatory paid APIs. Prefer first-party application logic, open-source packages, and free-tier infrastructure where practical.
 - Never promise or credit creator earnings unless supported by actual platform revenue or a funded campaign.
 - Story and profile promotion increases visibility; it must never manufacture followers, likes, views, or comments.
-- Story-cover images use public image URLs initially; avoid requiring platform image storage.
+- Every image (logo, avatar, story cover, chapter artwork, banner, thumbnail and promotional artwork) must use a public HTTPS URL. No raw image uploads, image binaries in the repository/database, or platform image storage; store only URLs and metadata.
 
 ## Planned stack
 
@@ -24,7 +24,7 @@ DSquareWeb is planned as a global storytelling and creator community where peopl
 - Supabase Auth + PostgreSQL for accounts and application data
 - Row Level Security (RLS) on exposed database tables
 - Render for application hosting, subject to free-tier limits
-- External public image URLs for covers and avatars in the first version
+- URL-only image handling for every image across the platform; no image uploads or platform image storage
 
 No production secrets or service-role keys belong in the repository or browser code.
 
