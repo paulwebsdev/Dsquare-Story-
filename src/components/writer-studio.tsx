@@ -1,6 +1,5 @@
 "use client";
 import {useEffect,useState} from "react";
-import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 type Story={id:string;title:string;slug:string;status:string;synopsis:string};
 type Category={id:string;name:string};
