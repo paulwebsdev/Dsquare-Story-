@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
 import {SupportForm} from "@/components/support-form";
+export const dynamic="force-dynamic";
 export const metadata:Metadata={title:"Contact DSquareWeb",description:"Contact the DSquareWeb support team."};
 export default function ContactPage(){return <div className="container section"><div className="page-hero"><span className="eyebrow">WE’RE HERE TO HELP</span><h1>Contact DSquareWeb</h1><p>Have a question, spotted a problem or need help with your account?</p></div><div className="admin-panel-grid" style={{alignItems:"start"}}><section><h2>Send a support request</h2><p className="muted">Sign in to submit a request directly to our support inbox. Please do not include passwords or payment-card details.</p><SupportForm/></section><aside className="panel"><h2>Community help</h2><p>For story or comment concerns, use the report option on the relevant content where available. For account access problems, include the email address associated with your account in your request.</p><p>We aim to review support requests as promptly as possible. Response times may vary while the platform is growing.</p></aside></div></div>}
