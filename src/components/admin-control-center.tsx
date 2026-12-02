@@ -73,7 +73,7 @@ export function AdminControlCenter(){
  useEffect(()=>{const t=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(t)},[]);
  const slug=(v:string)=>v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
  const updateForm=(key:string,value:string)=>setForm(f=>({...f,[key]:value}));
- const run=async(fn:()=>Promise<{error:any}>,success:string,action?:string,target?:string)=>{
+ const run=async(fn:()=>any,success:string,action?:string,target?:string)=>{
   setBusy(true);const result=await fn();if(result.error)setNotice(result.error.message);else{setNotice(success);if(action)await log(action,tab,target);await load()}setBusy(false);
  };
  const setStoryStatus=(s:Row,status:"published"|"draft"|"archived")=>run(()=>db.from("stories").update({status,...(status==="published"?{published_at:new Date().toISOString()}:{})}).eq("id",s.id),"Story status updated.","story_status_changed",s.id);
