@@ -3,6 +3,7 @@
 Status date: 2026-12-02
 
 ## Current status
+- [x] Global URL-only image requirement clarified: every image (logo, avatar, cover, banner, thumbnail, artwork) must use a public HTTPS URL; no raw image uploads or platform image storage.
 - [x] Product direction agreed: global storytelling and creator community.
 - [x] Domain recorded: dsquareweb.name.ng.
 - [x] Brand identity: DSquareWeb Stories.
@@ -28,17 +29,20 @@ Status date: 2026-12-02
 - [ ] App skeleton and baseline checks
 
 ### Phase 2 — Design system and application shell
+- [ ] Enforce URL-only image handling in shared image components (no upload UI or binary storage)
 - [ ] Brand palette and typography
 - [ ] Responsive navigation
 - [ ] Home/discovery shell
 - [ ] Light/dark theme
 
 ### Phase 3 — Authentication and profiles
+- [ ] Avatar/profile image URL field and URL validation (no file upload)
 - [ ] Sign up/sign in
 - [ ] Reader/writer profile
 - [ ] Secure roles and RLS
 
 ### Phase 4 — Publishing
+- [ ] Story cover URL field and URL validation (no file upload)
 - [ ] Story drafts
 - [ ] Story editor
 - [ ] Chapters and ordering
