@@ -104,6 +104,7 @@ Planned custom domain: `dsquareweb.name.ng`
 ## Phase 11 database migrations
 - `20261202012000_writer_analytics_story_views.sql`
 - `20261202013000_index_story_viewer_fk.sql`
+- `20261202014000_minimize_story_view_privileges.sql`
 
 ## Next batch
 Finish writer edit/preview and analytics, add comment replies/share/unread badge, add moderation controls and rate limits, then run a full test journey with an approved sample story. Keep D-Coin and creator-finance features feature-flagged until accounting, payment, fraud, legal and tax safeguards are ready.
