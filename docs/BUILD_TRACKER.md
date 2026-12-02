@@ -83,7 +83,8 @@ Planned custom domain: `dsquareweb.name.ng`
 ## Deployment status
 - [x] Render service is connected to GitHub main with automatic deploys.
 - [x] Previous commit `575a13a6c74487788ceb73a8326e46a144e29da6` reached Render LIVE after security-view and index migration.
-- [ ] Latest code commits after that deploy are still queued/being deployed; do not call the latest writer/community code live until Render reports its commit as LIVE.
+- [x] Writer/community/notification application code commit `4208fd30a63f7b7231e73ff37aea2bf6a7ee4a1a` reached Render LIVE; subsequent commits are database-migration files and documentation only.
+- [ ] Latest docs/migration-only auto-deploys must finish; no new application source changes are included in those commits.
 - [ ] Run browser/mobile acceptance tests after latest deployment and first story creation.
 - [ ] Confirm custom domain DNS and TLS for `dsquareweb.name.ng`.
 
