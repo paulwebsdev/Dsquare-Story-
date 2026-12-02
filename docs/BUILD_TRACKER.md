@@ -113,5 +113,23 @@ Planned custom domain: `dsquareweb.name.ng`
 - `20261202013000_index_story_viewer_fk.sql`
 - `20261202014000_minimize_story_view_privileges.sql`
 
+
+## Phase 12 — Creator, community and safety batch
+- [x] Public writer profile pages at `/writer/[username]`, showing published stories and follower totals.
+- [x] Story detail author names link to public writer profiles.
+- [x] Trusted admin moderation route at `/admin`; server checks Supabase Auth `app_metadata.role=admin`.
+- [x] RLS independently restricts report review and moderation updates to report owners or trusted admins.
+- [x] Moderation dashboard supports review, resolve, dismiss and hide-comment actions.
+- [x] Comment likes with unique per-user/comment rows and RLS.
+- [x] Postgres-enforced account rate limits: 8 comments per 10 minutes and 10 reports per hour.
+- [x] Notification feed keyset pagination (25 per page) and realtime insert subscription.
+- [x] Writer story metadata autosave and 14-day authenticated readership trend chart.
+- [x] Supabase migrations applied and committed: `20261202015000`, `20261202016000`, `20261202017000`, `20261202018000`.
+- [x] Realtime publication includes notifications table.
+- [ ] Run final GitHub CI and wait for the latest Render deployment to reach LIVE.
+- [ ] Configure trusted admin by setting `app_metadata.role=admin` through Supabase administration only; never through user-facing profile settings.
+- [ ] Browser/mobile acceptance, rate-limit abuse tests and role-based moderation tests remain pending.
+- [ ] IP/device-level edge rate limiting and advanced spam detection remain future hardening work.
+
 ## Next batch
 Finish writer edit/preview and analytics, add comment replies/share/unread badge, add moderation controls and rate limits, then run a full test journey with an approved sample story. Keep D-Coin and creator-finance features feature-flagged until accounting, payment, fraud, legal and tax safeguards are ready.
