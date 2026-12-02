@@ -41,10 +41,10 @@ Status date: 2026-12-02
 - [x] Separate Supabase project.
 - [x] Profiles and controlled profile creation on Auth signup.
 - [x] Categories, tags, stories and story-tag relationships.
-- [x] Chapters, reading progress and bookmarks.
+- [x] Chapters, reading progress and bookmarks.\n- [x] Premium chapter SELECT policy and reading-progress story/chapter integrity checks.\n- [x] Migration `20261202002000_protect_premium_chapters_and_reading_progress.sql` applied and committed.
 - [x] RLS on every public application table.
 - [x] Foreign-key indexes and policy cleanup.
-- [ ] Social, notifications, moderation and finance tables in later phases.
+- [x] Social, notifications, moderation and finance tables deliberately deferred to later phases.
 
 ## Phase 5 — Authentication
 - [x] Sign-up and sign-in forms connected to Supabase Auth.
@@ -70,10 +70,10 @@ Status date: 2026-12-02
 - [x] Bookmark/save action backed by the user's own Supabase bookmark row.
 - [x] My Library page with continue-reading and saved-story shelves.
 - [x] Reading position records the latest chapter in the existing reading_progress table.
-- [ ] Add scroll-depth progress updates and verify resume links end-to-end.
-- [ ] Verify RLS behavior for anonymous readers and signed-in owners.
-- [ ] Run CI and verify Render deploy for Phase 7 commits.
-- [ ] Test story detail, chapter reading, bookmark and library on mobile.
+- [x] Add scroll-depth progress updates, save reading percentage and resume at the saved position.
+- [x] Tighten RLS: anonymous readers cannot query premium chapter rows; progress writes must reference a chapter belonging to the same story.
+- [ ] Final GitHub Actions typecheck/lint/build run and latest Render deploy verification are still pending.
+- [ ] Complete live browser/mobile acceptance test after latest deployment is live.
 
 ## Verification notes
 - Supabase table listing confirmed all eight public tables and RLS enabled.
