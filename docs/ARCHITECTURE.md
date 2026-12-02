@@ -9,7 +9,7 @@ A modular monolith is the safest first architecture: one web application, one Po
 - Tailwind CSS and accessible component primitives.
 - Supabase Auth for identity and PostgreSQL for application data.
 - Render web service for hosting, subject to current plan limits and cold-start/availability trade-offs.
-- Public image URLs for story covers and avatars in v1.
+- URL-only image policy across the entire platform: every actual image (logo, avatar, story cover, banner, thumbnail, illustration and other image) is referenced by a public HTTPS URL; do not upload or store raw image files in the repository, app, or Supabase Storage.
 - Browser-side processing for any future simple utilities; server-side logic for trusted financial and permission-sensitive operations.
 
 ## 2. Application modules
@@ -99,13 +99,18 @@ Do not implement all tables in one unreviewed migration. Build and test by modul
 - Add audit logs for admin and money-related operations.
 - Use HTTPS and secure session handling.
 
-## 6. Images and files
+## 6. Images and files — URL-only policy
 
-- v1 uses externally hosted public image URLs for covers and avatars, matching the preference to avoid consuming platform storage.
-- Validate URL scheme, size/layout expectations and allowed image types where possible.
-- Use a safe image component with dimensions and fallback.
-- Do not hotlink private or unstable sources. Provide a fallback when an external image disappears.
-- Reconsider storage only if reliability, moderation or performance requires it.
+- Every actual image across DSquareWeb must be supplied through a public HTTPS URL: brand logo, profile/avatar images, story covers, chapter artwork, banners, thumbnails, promotional artwork and any other image content.
+- Do not upload raw image files through the website, commit image files to the repository, save image binaries in the database, or use Supabase Storage for images.
+- Store only the image URL and relevant metadata in PostgreSQL.
+- The writer/admin image fields accept URLs, not file uploads. The UI must not present an upload-image control.
+- Prefer stable externally hosted public image URLs. Blogger-hosted image URLs are an accepted option, but the system should not be hard-coded to one host.
+- Validate HTTPS URLs and reject unsafe schemes such as javascript: and data:. Where practical, validate that the remote resource is an image and handle failed, blocked or removed URLs gracefully.
+- Use a shared safe image component with explicit dimensions, responsive loading, alt text and a fallback image URL.
+- Avoid private, expiring or unstable links. Explain that the external host controls image availability and bandwidth.
+- Icons and simple decorative UI shapes should use code/CSS or an icon library rather than creating unnecessary image files.
+- Any future exception to this URL-only rule requires an explicit product decision from the owner before implementation.
 
 ## 7. Search and discovery
 
