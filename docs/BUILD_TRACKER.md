@@ -41,7 +41,7 @@ Status date: 2026-12-02
 - [x] Separate Supabase project.
 - [x] Profiles and controlled profile creation on Auth signup.
 - [x] Categories, tags, stories and story-tag relationships.
-- [x] Chapters, reading progress and bookmarks.\n- [x] Premium chapter SELECT policy and reading-progress story/chapter integrity checks.\n- [x] Migration `20261202002000_protect_premium_chapters_and_reading_progress.sql` applied and committed.
+- [x] Chapters, reading progress and bookmarks.\n- [x] Premium chapter SELECT policy and reading-progress story/chapter integrity checks.\n- [x] Safe public chapter catalog view exposes only published chapter metadata, never premium chapter body text.\n- [x] Migration `20261202002000_protect_premium_chapters_and_reading_progress.sql` applied and committed.\n- [x] Migration `20261202003000_add_public_chapter_catalog_view.sql` applied and committed.
 - [x] RLS on every public application table.
 - [x] Foreign-key indexes and policy cleanup.
 - [x] Social, notifications, moderation and finance tables deliberately deferred to later phases.
