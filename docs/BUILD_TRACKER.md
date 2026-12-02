@@ -72,8 +72,8 @@ Status date: 2026-12-02
 - [x] Reading position records the latest chapter in the existing reading_progress table.
 - [x] Add scroll-depth progress updates, save reading percentage and resume at the saved position.
 - [x] Tighten RLS: anonymous readers cannot query premium chapter rows; progress writes must reference a chapter belonging to the same story.
-- [ ] Final GitHub Actions typecheck/lint/build run and latest Render deploy verification are still pending.
-- [ ] Complete live browser/mobile acceptance test after latest deployment is live.
+- [x] GitHub Actions typecheck, lint and production build passed on commit `e113d2060872064ae3579db0aff8b13caa6ca3a0`.\n- [x] Render production build succeeded for the same commit; service rollout confirmation is pending.
+- [ ] Live browser/mobile acceptance test requires at least one real published story and chapter; database currently has no profiles, stories or chapters. Re-test after Phase 8 creates the first story.
 
 ## Verification notes
 - Supabase table listing confirmed all eight public tables and RLS enabled.
