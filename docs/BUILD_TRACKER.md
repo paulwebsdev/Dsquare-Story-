@@ -2,89 +2,67 @@
 
 Status date: 2026-12-02
 
-## Current status
-- [x] Global URL-only image requirement clarified: every image (logo, avatar, cover, banner, thumbnail, artwork) must use a public HTTPS URL; no raw image uploads or platform image storage.
-- [x] Product direction agreed: global storytelling and creator community.
-- [x] Domain recorded: dsquareweb.name.ng.
-- [x] Brand identity: DSquareWeb Stories.
-- [x] Tagline: Where Every Story Finds Its Reader.
-- [x] Reader, writer, community and admin feature scope drafted.
-- [x] D-Coins concept and separation from cash earnings documented.
-- [x] Creator monetization and proposed eligibility thresholds documented.
-- [x] No mandatory paid APIs requirement documented.
-- [x] Initial product and technical architecture committed.
-- [ ] Confirm hosting workspace/service and deployment configuration.
-- [ ] Create a separate Supabase project/database for DSquareWeb (do not reuse PaulNova's database).
-- [ ] Add application skeleton and initial CI/build check.
-- [ ] Implement database modules and RLS in reviewed migrations.
-- [ ] Build the responsive application in phases.
+## Current infrastructure
+- [x] Repository: paulwebsdev/Dsquare-Story-
+- [x] Dedicated Supabase project exists: Dsquare-Story- (eu-central-1, ACTIVE_HEALTHY), separate from PaulNova.
+- [x] Public project URL and publishable-key configuration identified; credentials are not committed.
+- [x] URL-only image requirement documented: every image uses a public HTTPS URL; no raw uploads or platform image storage.
+- [x] Initial database schema applied and verified.
+- [x] RLS enabled on all eight public application tables.
+- [x] Security advisor returned no findings.
+- [x] Foreign-key indexes added after performance review.
+- [x] Next.js/TypeScript/Tailwind app foundation committed.
+- [x] Responsive homepage, discovery and category routes committed.
+- [x] Sign-up, sign-in, email callback and password reset routes committed.
+- [x] Light/dark theme and responsive navigation committed.
+- [x] Render blueprint and GitHub Actions workflow committed.
+- [ ] Confirm GitHub Actions typecheck/lint/build passes.
+- [ ] Configure Supabase URL and publishable key in Render environment.
+- [ ] Confirm Render deployment and map dsquareweb.name.ng.
 
-## Phase checklist
+## Phase 1 — Product and architecture
+- [x] Product specification, architecture and master tracker.
 
-### Phase 1 — Foundation and architecture
-- [x] Product specification
-- [x] Technical architecture
-- [x] Build roadmap
-- [ ] Confirm infrastructure resources
-- [ ] App skeleton and baseline checks
+## Phase 2 — Application foundation
+- [x] Next.js App Router and TypeScript project structure.
+- [x] Tailwind CSS, global styles and environment template.
+- [x] Git ignore rules, Render blueprint and GitHub Actions workflow.
+- [ ] Production build verified by CI.
 
-### Phase 2 — Design system and application shell
-- [ ] Enforce URL-only image handling in shared image components (no upload UI or binary storage)
-- [ ] Brand palette and typography
-- [ ] Responsive navigation
-- [ ] Home/discovery shell
-- [ ] Light/dark theme
+## Phase 3 — Brand and design system
+- [x] DSquareWeb visual identity and text logo.
+- [x] Forest-green, cream and gold design direction.
+- [x] Typography, buttons, navigation and reusable story card styling.
+- [x] Responsive navigation for mobile and desktop.
+- [x] Light/dark mode with saved preference.
+- [x] URL-only image policy; no upload controls or binary storage.
 
-### Phase 3 — Authentication and profiles
-- [ ] Avatar/profile image URL field and URL validation (no file upload)
-- [ ] Sign up/sign in
-- [ ] Reader/writer profile
-- [ ] Secure roles and RLS
+## Phase 4 — Database and backend
+- [x] Separate Supabase project.
+- [x] Profiles and controlled profile creation on Auth signup.
+- [x] Categories, tags, stories and story-tag relationships.
+- [x] Chapters, reading progress and bookmarks.
+- [x] RLS on every public application table.
+- [x] Foreign-key indexes and policy cleanup.
+- [ ] Social, notifications, moderation and finance tables in later phases.
 
-### Phase 4 — Publishing
-- [ ] Story cover URL field and URL validation (no file upload)
-- [ ] Story drafts
-- [ ] Story editor
-- [ ] Chapters and ordering
-- [ ] Publish/unpublish
+## Phase 5 — Authentication
+- [x] Sign-up and sign-in forms connected to Supabase Auth.
+- [x] Email confirmation callback.
+- [x] Forgot-password and reset-password forms.
+- [x] Profile row auto-created on signup.
+- [ ] Profile editor, session-aware account menu and protected account pages.
 
-### Phase 5 — Reading and discovery
-- [ ] Story detail
-- [ ] Chapter reader
-- [ ] Reading progress
-- [ ] Categories, tags and search
+## Phase 6 — Homepage and discovery
+- [x] Responsive homepage and category directory.
+- [x] Category-specific pages.
+- [x] Story title search.
+- [x] Published story queries from Supabase.
+- [x] SEO metadata, robots and sitemap.
+- [ ] Story detail/chapter reader and creator publishing studio in later phases.
 
-### Phase 6 — Community
-- [ ] Follows
-- [ ] Likes
-- [ ] Comments
-- [ ] Bookmarks
-- [ ] Notifications
-- [ ] Reports/moderation
-
-### Phase 7 — D-Coins
-- [ ] Coin ledger
-- [ ] Packages and manual payment verification
-- [ ] Gifts and tips
-- [ ] Story/profile/comment promotions
-- [ ] Fraud controls
-
-### Phase 8 — Creator monetization
-- [ ] Eligibility engine
-- [ ] Creator earnings ledger
-- [ ] Creator dashboard
-- [ ] Withdrawal requests
-- [ ] Admin review
-
-### Phase 9 — Administration
-- [ ] Moderation queue
-- [ ] User/story management
-- [ ] Configurable thresholds and feature flags
-- [ ] Audit logs
-
-### Phase 10 — Launch readiness
-- [ ] Security/RLS tests
-- [ ] Mobile/accessibility tests
-- [ ] Performance and backup checks
-- [ ] Terms, privacy, community and monetization policies
-- [ ] Domain and production deployment
+## Verification notes
+- Supabase table listing confirmed all eight public tables and RLS enabled.
+- Security advisor returned an empty lint list.
+- Performance advisor identified missing FK indexes; corrective migration applied.
+- The app is committed to GitHub. It is not yet confirmed deployed or passing CI until workflow results are checked.
