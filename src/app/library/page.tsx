@@ -1,5 +1,27 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+type StoryRelation={id:string;title:string;slug:string}|null;
+type ChapterRelation={chapter_number:number;title:string}|null;
+type ProgressRow={updated_at:string;stories:StoryRelation;chapters:ChapterRelation};
+type BookmarkRow={created_at:string;stories:StoryRelation};
 export const metadata={title:"My Library"};
-export default async function LibraryPage(){const db=await createClient();if(!db)redirect("/login");const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const [{data:progress},{data:bookmarks}]=await Promise.all([db.from("reading_progress").select("updated_at,stories(id,title,slug,cover_image_url),chapters(chapter_number,title)").eq("user_id",user.id).order("updated_at",{ascending:false}),db.from("bookmarks").select("created_at,stories(id,title,slug,cover_image_url)").eq("user_id",user.id).order("created_at",{ascending:false})]);return <div className="container"><section className="page-hero"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section><section className="section"><div className="section-heading"><h2>Continue reading</h2></div>{progress?.length?<div className="library-list">{progress.map((row:any)=><Link key={row.stories?.id} href={row.stories?.slug&&row.chapters?.chapter_number?`/story/${row.stories.slug}/chapter/${row.chapters.chapter_number}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>{row.chapters?.title||"Continue reading"} →</span></Link>)}</div>:<div className="empty-state"><p>Your reading progress will appear here when you start a chapter.</p><Link href="/discover" className="button button-dark">Discover stories</Link></div>}</section><section className="section"><div className="section-heading"><h2>Saved stories</h2></div>{bookmarks?.length?<div className="library-list">{bookmarks.map((row:any)=><Link key={row.stories?.id} href={row.stories?.slug?`/story/${row.stories.slug}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>Open story →</span></Link>)}</div>:<div className="empty-state"><p>Save stories while reading and they will be kept here.</p></div>}</section></div>;}
+export default async function LibraryPage(){
+ const db=await createClient();if(!db)redirect("/login");
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
+ const [{data:progress},{data:bookmarks}]=await Promise.all([
+  db.from("reading_progress").select("updated_at,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("updated_at",{ascending:false}),
+  db.from("bookmarks").select("created_at,stories(id,title,slug)").eq("user_id",user.id).order("created_at",{ascending:false})
+ ]);
+ const progressRows=(progress||[]) as unknown as ProgressRow[];
+ const bookmarkRows=(bookmarks||[]) as unknown as BookmarkRow[];
+ return <div className="container">
+  <section className="page-hero"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section>
+  <section className="section"><div className="section-heading"><h2>Continue reading</h2></div>
+   {progressRows.length?<div className="library-list">{progressRows.map((row)=><Link key={row.stories?.id||row.updated_at} href={row.stories?.slug&&row.chapters?.chapter_number?`/story/${row.stories.slug}/chapter/${row.chapters.chapter_number}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>{row.chapters?.title||"Continue reading"} →</span></Link>)}</div>:<div className="empty-state"><p>Your reading progress will appear here when you start a chapter.</p><Link href="/discover" className="button button-dark">Discover stories</Link></div>}
+  </section>
+  <section className="section"><div className="section-heading"><h2>Saved stories</h2></div>
+   {bookmarkRows.length?<div className="library-list">{bookmarkRows.map((row)=><Link key={row.stories?.id||row.created_at} href={row.stories?.slug?`/story/${row.stories.slug}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>Open story →</span></Link>)}</div>:<div className="empty-state"><p>Save stories while reading and they will be kept here.</p></div>}
+  </section>
+ </div>;
+}
