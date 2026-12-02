@@ -162,7 +162,7 @@ Do not implement all tables in one unreviewed migration. Build and test by modul
 
 ## 12. Creator analytics and engagement
 
-- `story_views` stores one row per authenticated reader, story and UTC day; primary key prevents repeat counts within the same day.
+- `story_views` stores one row per authenticated reader, story and UTC day; primary key prevents repeat counts within the same day; the story author is excluded from tracking.
 - RLS allows authenticated users to insert only their own view and allows story authors to read view rows for their own stories.
 - Writer metrics query view counts, story likes and follower totals; analytics currently excludes anonymous readers.
 - Writer UI edits story and chapter records directly through ownership-constrained RLS. Preview is local client rendering and does not publish draft content.
