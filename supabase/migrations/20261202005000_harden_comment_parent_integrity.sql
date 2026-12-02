@@ -1,0 +1,2 @@
+drop policy if exists "Signed-in readers comment on published stories" on public.comments;
+create policy "Signed-in readers comment on published stories" on public.comments for insert to authenticated with check((select auth.uid())=author_id and status='visible' and exists(select 1 from public.stories s where s.id=comments.story_id and s.status='published') and (parent_id is null or exists(select 1 from public.comments p where p.id=comments.parent_id and p.story_id=comments.story_id and p.status='visible')));
