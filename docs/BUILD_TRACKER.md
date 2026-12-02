@@ -35,8 +35,9 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Writer-owned story list and chapter creation/publishing.
 - [x] Database validates required metadata and at least one published chapter before story publication.
 - [x] Profile editor at `/profile/edit`.
-- [ ] Full edit/preview/autosave workflow for existing story metadata and chapters.
-- [ ] Writer analytics dashboard (views, likes, readership and follower trends).
+- [x] Edit and preview existing story metadata and chapter content.
+- [x] Basic writer analytics counts for authenticated daily views, story likes and writer followers.
+- [ ] Autosave and richer time-series analytics charts.
 - [ ] Public writer profile page and profile-followers view.
 
 ## Phase 9 — Community and social (MVP implemented)
@@ -45,7 +46,8 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Reader comments with length validation and same-story reply-parent integrity.
 - [x] Report story/comment records for moderation review.
 - [x] Community actions integrated on story detail pages.
-- [ ] Reply composer/UI, comment likes, native share/copy controls and moderation dashboard.
+- [x] Threaded reply composer/UI and native share/copy controls.
+- [ ] Comment likes and moderation dashboard.
 - [ ] Rate limiting, spam controls and fuller abuse review workflow.
 
 ## Phase 10 — Notifications (MVP implemented)
@@ -54,7 +56,8 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Notifications avoid self-notifications.
 - [x] Notification feed at `/notifications`.
 - [x] Mark individual notifications read and mark all read.
-- [ ] Header unread badge and pagination/realtime refresh.
+- [x] Header unread badge with periodic refresh and auth-state updates.
+- [ ] Notification pagination/realtime refresh.
 
 ## Database migrations applied and committed
 - `20261202000000_initial_story_platform_schema.sql`
@@ -87,8 +90,8 @@ Planned custom domain: `dsquareweb.name.ng`
 - [x] Previous commit `575a13a6c74487788ceb73a8326e46a144e29da6` reached Render LIVE after security-view and index migration.
 - [x] Writer/community/notification application code commit `4208fd30a63f7b7231e73ff37aea2bf6a7ee4a1a` reached Render LIVE; subsequent commits are database-migration files and documentation only.
 - [ ] Latest docs/migration-only auto-deploys must finish; no new application source changes are included in those commits.
-- [x] Latest application commit `0d5c23443a1bbbefb1c477da3c44f5cd736e01c4` passed GitHub Actions (install, typecheck, lint, production build).
-- [x] Latest Render deployment for `0d5c23443a1bbbefb1c477da3c44f5cd736e01c4` reached LIVE at 2026-12-02T12:33:07Z.
+- [x] Latest application commit `d370f5bc8874e61616948b706f48c82d23d262fe` passed GitHub Actions (install, typecheck, lint, production build).
+- [x] Latest Render deployment for `d370f5bc8874e61616948b706f48c82d23d262fe` reached LIVE at 2026-12-02T12:35:14Z.
 - [ ] Run browser/mobile acceptance tests after first story creation.
 - [ ] Confirm custom domain DNS and TLS for `dsquareweb.name.ng`.
 
