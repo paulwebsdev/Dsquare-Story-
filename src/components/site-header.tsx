@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
-import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,X,Bookmark} from "lucide-react";
+import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,X,Bookmark,Wallet} from "lucide-react";
 import {useTheme} from "@/components/theme-provider";
 import {NotificationLink} from "@/components/notification-link";
 const links=[["Home","/",House],["Discover","/discover",Compass],["Write","/write",PenLine],["My Library","/library",Bookmark],["Profile","/profile/edit",UserRound]] as const;
