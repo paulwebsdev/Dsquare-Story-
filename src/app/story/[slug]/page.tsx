@@ -7,7 +7,21 @@ import {AdPlacement} from "@/components/ad-placement";
 import {StoryShare} from "@/components/story-share";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
- const db=await createClient();if(!db)return {title:"Story"};const {data}=await db.from("stories").select("title,synopsis").eq("slug",slug).eq("status","published").maybeSingle();return {title:data?.title||"Story",description:data?.synopsis||"Read stories on DSquareWeb."};
+ const db=await createClient();
+ if(!db)return {title:"Story | DSquareWeb"};
+ const {data}=await db.from("stories").select("title,synopsis,cover_image_url,published_at").eq("slug",slug).eq("status","published").maybeSingle();
+ if(!data)return {title:"Story | DSquareWeb",description:"Read stories on DSquareWeb."};
+ const title=data.title||"Story";
+ const description=(data.synopsis||"Read this story on DSquareWeb.").replace(/\\s+/g," ").trim().slice(0,300);
+ const url=new URL(`/story/${encodeURIComponent(slug)}`,process.env.NEXT_PUBLIC_SITE_URL||"https://dsquareweb.name.ng").toString();
+ const image=typeof data.cover_image_url==="string"&&/^https:\\/\\//i.test(data.cover_image_url)?data.cover_image_url:undefined;
+ return {
+  title,
+  description,
+  alternates:{canonical:url},
+  openGraph:{type:"article",url,siteName:"DSquareWeb",title,description,...(image?{images:[{url:image,alt:title}]}:{}),...(data.published_at?{publishedTime:data.published_at}:{})},
+  twitter:{card:image?"summary_large_image":"summary",title,description,...(image?{images:[image]}:{})}
+ };
 }
 export default async function StoryPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
