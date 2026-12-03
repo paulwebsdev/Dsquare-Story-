@@ -1,0 +1,12 @@
+"use client";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
+import {createClient} from "@/lib/supabase/client";
+export function PremiumUnlock({chapterId,price}:{chapterId:string;price:number}){
+ const router=useRouter();const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ async function unlock(){setBusy(true);setMessage("");const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user){setMessage("Please sign in before unlocking this chapter.");setBusy(false);return;}
+ const {error}=await db.rpc("unlock_premium_chapter",{p_chapter_id:chapterId});if(error){setMessage(error.message.includes("not enough D-Coins")?"You don't have enough D-Coins. Coin purchases are not open yet.":error.message);setBusy(false);return;}
+ setMessage("Chapter unlocked. Loading your chapter…");router.refresh();setBusy(false);
+ }
+ return <div className="empty-state premium-unlock"><span className="eyebrow">PREMIUM CHAPTER</span><h3>Unlock this chapter</h3><p>Read the full chapter by spending {price.toLocaleString()} D-Coins. Your unlock is permanent on this account.</p><button className="button button-dark" disabled={busy||price<=0} onClick={()=>void unlock()}>{busy?"Processing…":`Unlock for ${price.toLocaleString()} D-Coins`}</button>{message&&<p role="status" className="reader-message">{message}</p>}</div>;
+}
