@@ -1,0 +1,49 @@
+"use client";
+import {useCallback,useEffect,useState} from "react";
+import Link from "next/link";
+import {Heart,MessageCircle,Send} from "lucide-react";
+import {createClient} from "@/lib/supabase/client";
+import {StoryShare} from "@/components/story-share";
+
+type CommentRow={id:string;user_id:string;body:string;created_at:string};
+type ProfileRow={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
+export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:string;chapterNumber:number;title:string}){
+ const [userId,setUserId]=useState<string|null>(null);
+ const [liked,setLiked]=useState(false);const [likes,setLikes]=useState(0);
+ const [comments,setComments]=useState<CommentRow[]>([]);const [profiles,setProfiles]=useState<Record<string,ProfileRow>>({});
+ const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
+ const db=createClient();
+ const load=useCallback(async()=>{
+  const [{count},{data:{user}},{data:rows}]=await Promise.all([
+   db.from("chapter_likes").select("id",{count:"exact",head:true}).eq("story_slug",storySlug).eq("chapter_number",chapterNumber),
+   db.auth.getUser(),
+   db.from("chapter_comments").select("id,user_id,body,created_at").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("status","visible").order("created_at",{ascending:true})
+  ]);
+  setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
+  if(user){const {data:mine}=await db.from("chapter_likes").select("id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",user.id).maybeSingle();setLiked(!!mine);}
+  const ids=[...new Set((rows||[]).map((row:any)=>row.user_id))];
+  if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);setProfiles(Object.fromEntries(((people||[]) as ProfileRow[]).map(person=>[person.id,person])));}
+ },[db,storySlug,chapterNumber]);
+ useEffect(()=>{void load();},[load]);
+ async function toggleLike(){
+  if(!userId){setNotice("Sign in to like this chapter.");return;}
+  setBusy(true);setNotice("");
+  if(liked){const {error}=await db.from("chapter_likes").delete().eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",userId);if(error)setNotice("Could not remove your like.");else{setLiked(false);setLikes(n=>Math.max(0,n-1));}}
+  else{const {error}=await db.from("chapter_likes").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId});if(error)setNotice("Could not like this chapter. Please try again.");else{setLiked(true);setLikes(n=>n+1);}}
+  setBusy(false);
+ }
+ async function postComment(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();if(!userId){setNotice("Sign in to comment on this chapter.");return;}if(!body.trim())return;
+  setBusy(true);setNotice("");const {error}=await db.from("chapter_comments").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim()});
+  if(error)setNotice("Your comment could not be posted. Please try again.");else{setBody("");await load();}setBusy(false);
+ }
+ return <section className="chapter-engagement" aria-label="Chapter discussion">
+  <div className="chapter-engagement-actions"><button type="button" onClick={()=>void toggleLike()} disabled={busy} aria-pressed={liked} className={liked?"chapter-like is-liked":"chapter-like"}><Heart size={18} fill={liked?"currentColor":"none"}/><span>{liked?"Liked":"Like"} · {likes}</span></button><a href="#chapter-comments"><MessageCircle size={18}/> Comment · {comments.length}</a></div>
+  <StoryShare title={title}/>
+  <div id="chapter-comments" className="chapter-comments"><div className="app-section-heading"><div><span className="eyebrow">CHAPTER {chapterNumber}</span><h2>Comments ({comments.length})</h2></div></div>
+   {userId?<form className="chapter-comment-form" onSubmit={postComment}><textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={3000} rows={3} placeholder="Share your thoughts about this chapter…" required/><button className="button button-dark" disabled={busy||!body.trim()}><Send size={16}/> Post comment</button></form>:<p className="chapter-signin-note"> <Link href="/login">Sign in</Link> to join the discussion.</p>}
+   {notice&&<p className="reader-message">{notice} {!userId&&<Link href="/login">Sign in</Link>}</p>}
+   <div className="chapter-comment-list">{comments.map(comment=>{const person=profiles[comment.user_id];return <article className="chapter-comment" key={comment.id}><div className="chapter-comment-avatar">{person?.avatar_url?<img src={person.avatar_url} alt=""/>:(person?.display_name||person?.username||"R").slice(0,1).toUpperCase()}</div><div><strong>{person?.display_name||person?.username||"DSquare reader"}</strong><time>{new Date(comment.created_at).toLocaleString()}</time><p>{comment.body}</p></div></article>})}{!comments.length&&<p className="muted">No comments yet. Start the conversation.</p>}</div>
+  </div>
+ </section>;
+}
