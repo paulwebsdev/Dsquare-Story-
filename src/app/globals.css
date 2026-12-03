@@ -116,3 +116,31 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 
 /* Reader-facing story progress labels */
 .story-status-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:750;letter-spacing:.02em;line-height:1.2;margin:0 0 9px}.story-status-badge.status-ongoing{background:#e8f1ff;color:#1857a6}.story-status-badge.status-completed{background:#e8f7ee;color:#167344}.story-status-badge.status-hiatus{background:#fff4df;color:#94600b}
+
+/* D-Coin wallet and creator earnings */
+.money-page{max-width:980px}
+.money-hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,var(--surface),var(--soft))}
+.money-hero h1{font:800 clamp(30px,5vw,42px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-1.3px;margin:9px 0}
+.money-hero>p{font-size:13px;color:var(--muted);margin:0}
+.coin-balance{display:grid;gap:4px;margin-top:24px;padding:20px;border-radius:16px;background:#202b54;color:#fff}
+.coin-balance>span:first-child{font-size:11px;color:#d9defa}
+.coin-balance>strong{font:800 35px Inter,system-ui,sans-serif}
+.coin-balance>strong small{font:700 13px Inter,system-ui,sans-serif;color:#cbd2ff}
+.coin-balance .money-disabled{font-size:11px;color:#d9defa}
+.money-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:15px}
+.money-stats>div{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:5px}
+.money-stats span{font-size:11px;color:var(--muted)}
+.money-stats strong{font:750 22px Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.money-list{display:grid;gap:9px}
+.money-list article{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.money-list article>div{display:grid;gap:3px;min-width:0}
+.money-list article strong{font-size:13px;text-transform:capitalize}
+.money-list article small{font-size:10px;color:var(--muted)}
+.money-list article>div:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.money-positive{color:#218653}.money-negative{color:#c44}
+.money-next{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:25px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.money-next strong{font-size:14px}.money-next p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.money-next .button{border-radius:10px;white-space:nowrap}
+.earnings-note{display:grid;gap:5px;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.earnings-note strong{font-size:13px}.earnings-note span{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.money-hero{padding:22px}.money-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.money-stats strong{font-size:19px}.money-list article{align-items:flex-start}.money-list article>div:last-child{font-size:12px}.money-next{align-items:stretch;flex-direction:column}.money-next .button{width:100%}}
