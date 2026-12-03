@@ -112,3 +112,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .chapter-comment strong{font-size:13px}
 .chapter-comment time{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 .chapter-comment p{font-size:14px;line-height:1.55;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Reader-facing story progress labels */
+.story-status-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:750;letter-spacing:.02em;line-height:1.2;margin:0 0 9px}.story-status-badge.status-ongoing{background:#e8f1ff;color:#1857a6}.story-status-badge.status-completed{background:#e8f7ee;color:#167344}.story-status-badge.status-hiatus{background:#fff4df;color:#94600b}
