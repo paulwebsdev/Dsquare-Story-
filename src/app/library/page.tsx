@@ -15,12 +15,12 @@ export default async function LibraryPage(){
  ]);
  const progressRows=(progress||[]) as unknown as ProgressRow[];
  const bookmarkRows=(bookmarks||[]) as unknown as BookmarkRow[];
- return <div className="container">
-  <section className="page-hero"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section>
-  <section className="section"><div className="section-heading"><h2>Continue reading</h2></div>
+ return <div className="app-page library-page">
+  <section className="library-welcome"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section>
+  <section className="app-section"><div className="app-section-heading"><h2>Continue reading</h2></div>
    {progressRows.length?<div className="library-list">{progressRows.map((row)=><Link key={row.stories?.id||row.updated_at} href={row.stories?.slug&&row.chapters?.chapter_number?`/story/${row.stories.slug}/chapter/${row.chapters.chapter_number}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>{row.chapters?.title||"Continue reading"} · {Math.round(Number(row.progress_percent)||0)}% read →</span></Link>)}</div>:<div className="empty-state"><p>Your reading progress will appear here when you start a chapter.</p><Link href="/discover" className="button button-dark">Discover stories</Link></div>}
   </section>
-  <section className="section"><div className="section-heading"><h2>Saved stories</h2></div>
+  <section className="app-section"><div className="app-section-heading"><h2>Saved stories</h2></div>
    {bookmarkRows.length?<div className="library-list">{bookmarkRows.map((row)=><Link key={row.stories?.id||row.created_at} href={row.stories?.slug?`/story/${row.stories.slug}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>Open story →</span></Link>)}</div>:<div className="empty-state"><p>Save stories while reading and they will be kept here.</p></div>}
   </section>
  </div>;
