@@ -5,7 +5,7 @@ import {usePathname} from "next/navigation";
 import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,X,Bookmark,Wallet} from "lucide-react";
 import {useTheme} from "@/components/theme-provider";
 import {NotificationLink} from "@/components/notification-link";
-const links=[["Home","/",House],["Discover","/discover",Compass],["Write","/write",PenLine],["My Library","/library",Bookmark],["Profile","/profile/edit",UserRound]] as const;
+const links=[["Home","/",House],["Discover","/discover",Compass],["Write","/write",PenLine],["My Library","/library",Bookmark],["Profile","/profile/edit",UserRound],["Wallet","/wallet",Wallet]] as const;
 export function SiteHeader(){
  const [open,setOpen]=useState(false);
  const {theme,toggleTheme}=useTheme();
