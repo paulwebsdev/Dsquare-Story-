@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {Heart,MessageCircle,Send} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
@@ -12,7 +12,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
  const [liked,setLiked]=useState(false);const [likes,setLikes]=useState(0);
  const [comments,setComments]=useState<CommentRow[]>([]);const [profiles,setProfiles]=useState<Record<string,ProfileRow>>({});
  const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
- const db=createClient();
+ const db=useMemo(()=>createClient(),[]);
  const load=useCallback(async()=>{
   const [{count},{data:{user}},{data:rows}]=await Promise.all([
    db.from("chapter_likes").select("id",{count:"exact",head:true}).eq("story_slug",storySlug).eq("chapter_number",chapterNumber),
@@ -32,7 +32,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
   else{const {error}=await db.from("chapter_likes").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId});if(error)setNotice("Could not like this chapter. Please try again.");else{setLiked(true);setLikes(n=>n+1);}}
   setBusy(false);
  }
- async function postComment(e:React.FormEvent<HTMLFormElement>){
+ async function postComment(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!userId){setNotice("Sign in to comment on this chapter.");return;}if(!body.trim())return;
   setBusy(true);setNotice("");const {error}=await db.from("chapter_comments").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim()});
   if(error)setNotice("Your comment could not be posted. Please try again.");else{setBody("");await load();}setBusy(false);
