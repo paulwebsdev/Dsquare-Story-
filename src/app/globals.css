@@ -91,3 +91,24 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .discover-grid .app-story-cover{height:auto;aspect-ratio:3/4}
 @media(max-width:900px){.app-story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.app-story-grid,.discover-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.app-story-cover,.discover-grid .app-story-cover{height:auto;aspect-ratio:3/4}.app-story-info{padding:9px}.app-story-info h3{font-size:12px}}
+
+/* Chapter-level community actions and discussion */
+.chapter-engagement{margin:30px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+.chapter-engagement-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.chapter-engagement-actions button,.chapter-engagement-actions a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none;font-size:13px}
+.chapter-engagement-actions .is-liked{color:#d83b59;border-color:#e8a8b5;background:color-mix(in srgb,#d83b59 8%,var(--card))}
+.chapter-comments{margin-top:25px;scroll-margin-top:100px}
+.chapter-comments h2{font-size:21px;margin:3px 0 14px}
+.chapter-comment-form{display:grid;gap:10px;margin:16px 0 22px}
+.chapter-comment-form textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--card);color:var(--ink);font:inherit}
+.chapter-comment-form .button{justify-self:start;display:inline-flex;align-items:center;gap:8px}
+.chapter-signin-note{padding:13px;border-radius:12px;background:var(--soft)}
+.chapter-signin-note a{font-weight:800;color:var(--leaf)}
+.chapter-comment-list{display:grid;gap:15px}
+.chapter-comment{display:flex;gap:11px;padding:14px 0;border-bottom:1px solid var(--line)}
+.chapter-comment-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--soft);font-weight:800}
+.chapter-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.chapter-comment>div:last-child{min-width:0}
+.chapter-comment strong{font-size:13px}
+.chapter-comment time{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.chapter-comment p{font-size:14px;line-height:1.55;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
