@@ -12,9 +12,9 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {data}=await db.from("stories").select("title,synopsis,cover_image_url,published_at").eq("slug",slug).eq("status","published").maybeSingle();
  if(!data)return {title:"Story | DSquareWeb",description:"Read stories on DSquareWeb."};
  const title=data.title||"Story";
- const description=(data.synopsis||"Read this story on DSquareWeb.").replace(/\\s+/g," ").trim().slice(0,300);
+ const description=(data.synopsis||"Read this story on DSquareWeb.").replace(/\s+/g," ").trim().slice(0,300);
  const url=new URL(`/story/${encodeURIComponent(slug)}`,process.env.NEXT_PUBLIC_SITE_URL||"https://dsquareweb.name.ng").toString();
- const image=typeof data.cover_image_url==="string"&&/^https:\\/\\//i.test(data.cover_image_url)?data.cover_image_url:undefined;
+ const image=typeof data.cover_image_url==="string"&&/^https:\/\//i.test(data.cover_image_url)?data.cover_image_url:undefined;
  return {
   title,
   description,
