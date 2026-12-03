@@ -5,7 +5,8 @@ import {CommunityPanel} from "@/components/community-panel";
 import {StoryViewTracker} from "@/components/story-view-tracker";
 import {AdPlacement} from "@/components/ad-placement";
 import {StoryShare} from "@/components/story-share";
-import {getLegacyStory} from "@/lib/legacy-stories";\nimport {CreatorGift} from "@/components/creator-gift";
+import {getLegacyStory} from "@/lib/legacy-stories";
+import {CreatorGift} from "@/components/creator-gift";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const legacy=getLegacyStory(slug);
