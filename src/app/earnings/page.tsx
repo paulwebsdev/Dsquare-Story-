@@ -3,7 +3,7 @@ import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export const metadata={title:"Creator Earnings"};
-type Earning={id:string;source_type:string;gross_amount_minor:number;platform_fee_minor:number;net_amount_minor:number;currency:string;status:string;created_at:string};
+type Earning={id:string;source_type:string;gross_amount_minor:number;platform_fee_minor:number;net_amount_minor:number;currency:string;status:string;created_at:string};\ntype Gift={id:string;amount_coins:number;message:string;created_at:string};
 const money=(minor:number,currency:string)=>new Intl.NumberFormat("en",{style:"currency",currency:currency||"NGN"}).format(Number(minor||0)/100);
 const date=(value:string)=>new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date(value));
 export default async function EarningsPage(){
@@ -19,6 +19,6 @@ export default async function EarningsPage(){
   <section className="app-section"><div className="app-section-heading"><h2>Earnings history</h2><span className="muted">Latest 100</span></div>
    {rows.length?<div className="money-list">{rows.map(row=><article key={row.id}><div><strong>{row.source_type.replaceAll("_"," ")}</strong><small>{date(row.created_at)} · {row.status.replaceAll("_"," ")}</small></div><div className="money-positive">{money(row.net_amount_minor,row.currency)}<small>Gross {money(row.gross_amount_minor,row.currency)} · Fee {money(row.platform_fee_minor,row.currency)}</small></div></article>)}</div>:<div className="empty-state"><p>No creator earnings have been recorded yet. Your dashboard will update automatically when verified monetization activity begins.</p></div>}
   </section>
-  <div className="money-next"><div><strong>Need your coin balance?</strong><p>See your wallet and D-Coin transaction history.</p></div><Link href="/wallet" className="button button-dark">Open wallet</Link></div>
+  <section className="app-section"><div className="app-section-heading"><h2>Reader gifts</h2><span className="muted">Latest 50</span></div>{giftRows.length?<div className="money-list">{giftRows.map(gift=><article key={gift.id}><div><strong>{gift.amount_coins.toLocaleString()} D-Coins received</strong><small>{date(gift.created_at)}{gift.message?` · “${gift.message}”`:""}</small></div><span className="money-positive">+{gift.amount_coins.toLocaleString()} D-Coins</span></article>)}</div>:<div className="empty-state"><p>Gifts from readers will appear here when D-Coin gifts are enabled.</p></div>}</section>\n  <div className="money-next"><div><strong>Need your coin balance?</strong><p>See your wallet and D-Coin transaction history.</p></div><Link href="/wallet" className="button button-dark">Open wallet</Link></div>
  </div>;
 }
