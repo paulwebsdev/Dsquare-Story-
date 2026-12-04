@@ -19,7 +19,7 @@ export async function GET(request:NextRequest){
     if(orderError||!order) return NextResponse.json({error:"Payment order not found."},{status:404});
     if(order.status==="paid") return NextResponse.json({ok:true,already_processed:true});
     const result=await verifyAndCreditPaystackPurchase(reference);
-    return NextResponse.json({ok:true,...result});
+    return NextResponse.json(result);
   }catch(error){
     return NextResponse.json({error:error instanceof Error?error.message:"Unable to verify payment."},{status:400});
   }
