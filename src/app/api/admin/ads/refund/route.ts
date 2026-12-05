@@ -13,7 +13,7 @@ export async function POST(request:NextRequest){
   const db=createAdsAdminClient();const {data:payment,error}=await db.from("ad_payments").select("id,advertiser_id,campaign_id,provider_reference,amount_minor,currency,status").eq("id",body.payment_id).maybeSingle();
   if(error||!payment)return NextResponse.json({error:"Payment not found."},{status:404});
   if(payment.status!=="paid")return NextResponse.json({error:"Only paid advertising transactions can be refunded."},{status:409});
-  const {data:existing}=await db.from("ad_refunds").select("id,status").eq("payment_id",payment.id).in("status",["processing","pending","succeeded"]).maybeSingle();
+  const {data:existing}=await db.from("ad_refunds").select("id,status").eq("payment_id",payment.id).in("status",["processing","pending","needs_attention","succeeded"]).maybeSingle();
   if(existing)return NextResponse.json({error:"A refund has already been submitted or completed for this payment."},{status:409});
   const {data:refund,error:insertError}=await db.from("ad_refunds").insert({payment_id:payment.id,advertiser_id:payment.advertiser_id,provider_reference:payment.provider_reference,amount_minor:payment.amount_minor,currency:payment.currency,status:"processing",reason:body.reason.trim(),requested_by:user.id}).select("id").single();
   if(insertError||!refund)throw insertError||new Error("Unable to create refund record.");
