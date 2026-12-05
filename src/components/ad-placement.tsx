@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {AdEventTracker} from "@/components/ad-event-tracker";
 import {createClient} from "@/lib/supabase/server";
-export async function AdPlacement({placement="homepage"}:{placement:"homepage"|"story"|"discover"}){
+export async function AdPlacement({placement="homepage"}:{placement:"homepage"|"story"|"discover"|"category"|"search"|"featured"}){
  const db=await createClient();if(!db)return null;
  const {data}=await db.from("ad_campaigns").select("id,name,destination_url,image_url").eq("placement",placement).in("status",["active","scheduled"]).eq("review_status","approved").in("payment_status",["paid","not_required"]).or("starts_at.is.null,starts_at.lte."+new Date().toISOString()).or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(!data)return null;
