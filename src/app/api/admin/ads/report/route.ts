@@ -1,0 +1,19 @@
+import {NextResponse,type NextRequest} from "next/server";
+import {createClient} from "@/lib/supabase/server";
+import {createAdsAdminClient} from "@/lib/ads/server";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+const ADMIN_ID="f33ec3d0-bf28-4127-b7ec-c5998f329c56";
+const cell=(v:unknown)=>'"'+String(v??"").replaceAll('"','""')+'"';
+export async function GET(request:NextRequest){
+ const auth=await createClient();if(!auth)return NextResponse.json({error:"Authentication unavailable."},{status:503});
+ const {data:{user}}=await auth.auth.getUser();if(!user||(user.id!==ADMIN_ID&&user.app_metadata?.role!=="admin"))return NextResponse.json({error:"Admin access required."},{status:403});
+ const from=request.nextUrl.searchParams.get("from");const to=request.nextUrl.searchParams.get("to");
+ try{const db=createAdsAdminClient();let q=db.from("ad_payments").select("provider_reference,amount_minor,currency,status,created_at,paid_at,advertiser_accounts(business_name,contact_email),ad_campaigns(name,placement)").order("created_at",{ascending:false}).limit(10000);
+ if(from)q=q.gte("created_at",from);if(to)q=q.lte("created_at",to+"T23:59:59.999Z");
+ const {data,error}=await q;if(error)throw error;
+ const header=["Reference","Advertiser","Email","Campaign","Placement","Amount minor","Currency","Payment status","Created at","Paid at"];
+ const rows=(data||[]).map((p:any)=>[p.provider_reference,p.advertiser_accounts?.business_name,p.advertiser_accounts?.contact_email,p.ad_campaigns?.name,p.ad_campaigns?.placement,p.amount_minor,p.currency,p.status,p.created_at,p.paid_at]);
+ const csv=[header,...rows].map(row=>row.map(cell).join(",")).join("\r\n");
+ return new NextResponse(csv,{headers:{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="dsquare-advertising-financial-report.csv"',"Cache-Control":"private, no-store"}});
+ }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to export report."},{status:500});}
+}
