@@ -208,3 +208,61 @@ select v.name,v.description,v.days,v.price,'NGN',v.placement,v.featured,false fr
  ('Featured · 30 days','Premium featured placement',30,2500000::bigint,'featured',true)
 ) as v(name,description,days,price,placement,featured)
 where not exists(select 1 from public.advertising_packages p where p.name=v.name);
+
+-- Refund and chargeback reconciliation.
+create table if not exists public.ad_refunds (
+ id uuid primary key default gen_random_uuid(),payment_id uuid not null references public.ad_payments(id) on delete restrict,
+ advertiser_id uuid not null references public.advertiser_accounts(id) on delete restrict,provider text not null default 'paystack',
+ provider_reference text not null,amount_minor bigint not null check(amount_minor>0),currency text not null default 'NGN',
+ status text not null default 'processing' check(status in ('processing','pending','succeeded','failed')),reason text not null,
+ provider_refund_id text,provider_response jsonb not null default '{}'::jsonb,requested_by uuid references auth.users(id),
+ created_at timestamptz not null default now(),updated_at timestamptz not null default now()
+);
+create index if not exists ad_refunds_payment_created_idx on public.ad_refunds(payment_id,created_at desc);
+create unique index if not exists ad_refunds_one_open_per_payment_idx on public.ad_refunds(payment_id) where status in ('processing','pending');
+alter table public.ad_refunds enable row level security;
+drop policy if exists "Advertisers read own refunds" on public.ad_refunds;
+create policy "Advertisers read own refunds" on public.ad_refunds for select to authenticated using(exists(select 1 from public.advertiser_accounts a where a.id=advertiser_id and a.user_id=(select auth.uid())) or private.is_dsquare_admin());
+drop policy if exists "Admins manage refunds" on public.ad_refunds;
+create policy "Admins manage refunds" on public.ad_refunds for all to authenticated using(private.is_dsquare_admin()) with check(private.is_dsquare_admin());
+grant select on public.ad_refunds to authenticated;
+grant select,insert,update on public.ad_refunds to service_role;
+
+create table if not exists public.ad_payment_disputes (
+ id uuid primary key default gen_random_uuid(),payment_id uuid not null references public.ad_payments(id) on delete restrict,
+ advertiser_id uuid not null references public.advertiser_accounts(id) on delete restrict,provider_reference text not null,
+ provider_dispute_id text,event_type text not null,status text not null default 'open' check(status in ('open','reminded','resolved','closed')),
+ resolution text,provider_payload jsonb not null default '{}'::jsonb,created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists ad_payment_disputes_status_created_idx on public.ad_payment_disputes(status,created_at desc);
+alter table public.ad_payment_disputes enable row level security;
+drop policy if exists "Advertisers read own disputes" on public.ad_payment_disputes;
+create policy "Advertisers read own disputes" on public.ad_payment_disputes for select to authenticated using(exists(select 1 from public.advertiser_accounts a where a.id=advertiser_id and a.user_id=(select auth.uid())) or private.is_dsquare_admin());
+drop policy if exists "Admins manage disputes" on public.ad_payment_disputes;
+create policy "Admins manage disputes" on public.ad_payment_disputes for all to authenticated using(private.is_dsquare_admin()) with check(private.is_dsquare_admin());
+grant select on public.ad_payment_disputes to authenticated;
+grant select,insert,update on public.ad_payment_disputes to service_role;
+
+-- Every advertiser creative is a remote HTTPS image URL; no ad-image bucket is used.
+create or replace function private.guard_advertiser_and_campaign_changes()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if tg_table_name='ad_campaigns' then
+  if new.image_url is null or btrim(new.image_url)='' then raise exception 'Every advert must include an image URL';end if;
+  if left(lower(btrim(new.image_url)),8)<>'https://' then raise exception 'Advert image URLs must use HTTPS';end if;
+  if new.destination_url is not null and left(lower(btrim(new.destination_url)),8)<>'https://' then raise exception 'Advert destination URLs must use HTTPS';end if;
+  if new.starts_at is not null and new.ends_at is not null and new.ends_at<=new.starts_at then raise exception 'Campaign end date must be after its start date';end if;
+ end if;
+ if pg_trigger_depth()>1 or coalesce(current_setting('request.jwt.claim.role',true),'')='service_role' or private.is_dsquare_admin() then return new;end if;
+ if tg_table_name='advertiser_accounts' then
+  if tg_op='INSERT' then new.status:='pending';elsif new.status is distinct from old.status or new.user_id is distinct from old.user_id then raise exception 'Advertiser status and ownership can only be changed by an administrator';end if;
+ elsif tg_table_name='ad_campaigns' then
+  if tg_op='INSERT' then new.status:='draft';new.review_status:='pending';new.payment_status:='pending';new.paid_at:=null;new.price_minor:=null;new.impressions:=0;new.clicks:=0;
+  else
+   if new.package_id is distinct from old.package_id and not exists(select 1 from public.advertising_packages p where p.id=new.package_id and p.is_active) then raise exception 'Choose an active advertising package';end if;
+   if new.advertiser_id is distinct from old.advertiser_id or new.status is distinct from old.status or new.payment_status is distinct from old.payment_status or new.paid_at is distinct from old.paid_at or new.price_minor is distinct from old.price_minor or new.impressions is distinct from old.impressions or new.clicks is distinct from old.clicks or new.rejection_reason is distinct from old.rejection_reason or (new.review_status is distinct from old.review_status and not(old.review_status='rejected' and new.review_status='pending')) then raise exception 'Campaign approval, payment and delivery fields are administrator-controlled';end if;
+  end if;
+ end if;
+ return new;
+end;$$;
