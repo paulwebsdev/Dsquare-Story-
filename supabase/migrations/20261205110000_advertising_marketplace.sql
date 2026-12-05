@@ -94,6 +94,7 @@ create policy "Public can view active ad campaigns" on public.ad_campaigns for s
 
 grant select,insert,update on public.advertiser_accounts to authenticated;
 grant select on public.advertising_packages to anon,authenticated;
+grant insert,update,delete on public.advertising_packages to authenticated;
 grant select on public.ad_payments,public.ad_invoices,public.ad_events to authenticated;
 grant select,insert,update,delete on public.advertiser_accounts,public.advertising_packages,public.ad_payments,public.ad_events,public.ad_invoices to service_role;
 grant select,insert,update,delete on public.ad_campaigns to authenticated,service_role;
