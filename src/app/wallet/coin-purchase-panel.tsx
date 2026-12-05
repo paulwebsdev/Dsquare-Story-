@@ -10,7 +10,7 @@ export default function CoinPurchasePanel({packages,testMode}:{packages:CoinPack
   const payment=params.get("payment"),reference=params.get("reference");
   if(payment!=="success"||!reference)return;
   let active=true;setMessage("Checking your payment with Paystack…");
-  fetch("/api/paystack/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reference})})
+  fetch("/api/paystack/verify?reference="+encodeURIComponent(reference),{method:"GET",cache:"no-store"})
    .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Payment verification failed.");return d;})
    .then(d=>{if(active){setMessage(d.already_processed?"This payment was already credited.":"Payment confirmed. Your D-Coins have been added.");router.refresh();}})
    .catch(e=>{if(active)setMessage(e instanceof Error?e.message:"Unable to verify payment. Please refresh and try again.");})
