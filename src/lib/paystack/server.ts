@@ -29,7 +29,7 @@ export function verifyPaystackWebhook(rawBody:string,headers:Headers){
     const parts=modern.split(",");
     const timestampPart=parts.find(part=>part.trim().startsWith("t="))?.trim().slice(2);
     const timestampNumber=Number(timestampPart);
-    if(timestampPart&&/^\\d+$/.test(timestampPart)&&Number.isFinite(timestampNumber)&&Math.abs(Date.now()/1000-timestampNumber)<=300){
+    if(timestampPart&&/^\d+$/.test(timestampPart)&&Number.isFinite(timestampNumber)&&Math.abs(Date.now()/1000-timestampNumber)<=300){
       const expected=createHmac("sha512",signingSecret).update(timestampPart+"."+rawBody).digest("hex");
       const signatures=parts
         .filter(part=>part.trim().startsWith("v1="))
