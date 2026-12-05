@@ -19,11 +19,11 @@ export async function verifyAndActivateAdPayment(reference:string){
  const now=new Date().toISOString();
  const {error:updateError}=await admin.from("ad_payments").update({status:"paid",paid_at:now,provider_transaction_id:String(p.id||""),updated_at:now}).eq("id",payment.id).eq("status","pending");
  if(updateError)throw new Error(updateError.message);
- const {data:campaign,error:campaignError}=await admin.from("ad_campaigns").select("id,starts_at,ends_at,name,placement").eq("id",payment.campaign_id).maybeSingle();
- if(campaignError||!campaign)throw new Error("Paid campaign could not be found.");
+ const {data:campaign,error:campaignError}=await admin.from("ad_campaigns").select("id,starts_at,ends_at,name,placement,review_status").eq("id",payment.campaign_id).maybeSingle();
+ if(campaignError||!campaign)throw new Error("Paid campaign could not be found.");if(campaign.review_status!=="approved")throw new Error("Campaign approval was withdrawn. Contact DSquare Stories support.");
  const start=campaign.starts_at?new Date(campaign.starts_at):new Date();const end=campaign.ends_at?new Date(campaign.ends_at):null;
  const status=start>new Date()?"scheduled":end&&end<=new Date()?"completed":"active";
- const {error:campaignUpdateError}=await admin.from("ad_campaigns").update({payment_status:"paid",paid_at:now,status,updated_at:now}).eq("id",campaign.id).eq("review_status","approved");
+ const {error:campaignUpdateError}=await admin.from("ad_campaigns").update({payment_status:"paid",paid_at:now,status,updated_at:now}).eq("id",campaign.id).eq("review_status","approved").select("id").maybeSingle();
  if(campaignUpdateError)throw new Error(campaignUpdateError.message);
  const invoiceNumber="DSQ-AD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+payment.id.slice(0,8).toUpperCase();
  await admin.from("ad_invoices").upsert({payment_id:payment.id,advertiser_id:payment.advertiser_id,invoice_number:invoiceNumber,amount_minor:payment.amount_minor,currency:payment.currency,metadata:{campaign_name:campaign.name,placement:campaign.placement}}, {onConflict:"payment_id",ignoreDuplicates:true});
