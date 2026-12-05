@@ -1,5 +1,6 @@
 import {NextResponse,type NextRequest} from "next/server";
 import {verifyAndCreditPaystackPurchase,verifyPaystackWebhook} from "@/lib/paystack/server";
+import {verifyAndActivateAdPayment} from "@/lib/ads/server";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -8,7 +9,7 @@ export async function POST(request:NextRequest){
   const rawBody=await request.text();
   if(!verifyPaystackWebhook(rawBody,request.headers))
     return NextResponse.json({error:"Invalid Paystack webhook signature."},{status:401});
-  let event:{event?:string;data?:{reference?:string}};
+  let event:{event?:string;data?:{reference?:string;metadata?:{product_type?:string}}};
   try{event=JSON.parse(rawBody) as typeof event;}catch{return NextResponse.json({error:"Invalid webhook payload."},{status:400});}
   if(event.event!=="charge.success") return NextResponse.json({received:true});
   const reference=event.data?.reference;
