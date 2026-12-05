@@ -1,7 +1,7 @@
 import {NextResponse,type NextRequest} from "next/server";
 import {randomUUID} from "node:crypto";
 import {createClient} from "@/lib/supabase/server";
-import {createPaystackAdminClient} from "@/lib/paystack/server";
+import {createPaystackAdminClient,getPaystackApiSecret} from "@/lib/paystack/server";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -13,8 +13,8 @@ export async function POST(request:NextRequest){
   if(authError||!user) return NextResponse.json({error:"Sign in before buying D-Coins."},{status:401});
   if(!user.email) return NextResponse.json({error:"Your account needs an email address to make a payment."},{status:400});
 
-  const secret=process.env.PAYSTACK_SECRET_KEY;
-  if(!secret) return NextResponse.json({error:"Paystack is not configured yet."},{status:503});
+  let secret:string;
+  try{secret=getPaystackApiSecret();}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Paystack is not configured yet."},{status:503});}
   let admin;
   try{admin=createPaystackAdminClient();}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Payment service is not configured."},{status:503});}
 
