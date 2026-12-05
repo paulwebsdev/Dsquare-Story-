@@ -19,5 +19,8 @@ export async function verifyAndActivateAdPayment(reference:string){
  if(p.status!=="success"){if(p.status==="failed"||p.status==="abandoned")await admin.from("ad_payments").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",payment.id).eq("status","pending");throw new Error("Paystack reports this advertising payment as "+String(p.status||"not successful")+". You can start a new checkout if the payment failed.");}
  const {data,error:fulfillmentError}=await admin.rpc("process_advertising_payment",{p_reference:reference,p_amount_minor:p.amount,p_currency:p.currency,p_status:p.status,p_transaction_id:String(p.id||"")});
  if(fulfillmentError)throw new Error(fulfillmentError.message);
- const {data:account}=await admin.from("advertiser_accounts").select("contact_email,business_name").eq("id",payment.advertiser_id).maybeSingle();\n const {data:campaign}=await admin.from("ad_campaigns").select("name").eq("id",payment.campaign_id).maybeSingle();\n try{await sendAdvertiserNotice(account?.contact_email,"Advertising payment received","We received payment for your campaign "+(campaign?.name||"advertising campaign")+". Your invoice is available in the advertiser centre.","ad-payment-"+reference);}catch{}\n return data as {ok:boolean;already_processed?:boolean;invoice_number?:string};
+ const {data:account}=await admin.from("advertiser_accounts").select("contact_email,business_name").eq("id",payment.advertiser_id).maybeSingle();
+ const {data:campaign}=await admin.from("ad_campaigns").select("name").eq("id",payment.campaign_id).maybeSingle();
+ try{await sendAdvertiserNotice(account?.contact_email,"Advertising payment received","We received payment for your campaign "+(campaign?.name||"advertising campaign")+". Your invoice is available in the advertiser centre.","ad-payment-"+reference);}catch{}
+ return data as {ok:boolean;already_processed?:boolean;invoice_number?:string};
 }
