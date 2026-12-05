@@ -35,6 +35,7 @@ create table if not exists public.ad_payments (
  paid_at timestamptz, provider_transaction_id text, authorization_url text,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+alter table public.ad_payments add column if not exists authorization_url text;
 create table if not exists public.ad_events (
  id uuid primary key default gen_random_uuid(), campaign_id uuid not null references public.ad_campaigns(id) on delete cascade,
  event_type text not null check(event_type in ('impression','click')), event_key text not null unique,
