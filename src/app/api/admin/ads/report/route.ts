@@ -21,7 +21,8 @@ export async function GET(request:NextRequest){
   const header=["Record type","Reference","Advertiser","Email","Campaign","Placement","Amount minor","Currency","Status","Reason","Created at","Paid at"];
   const paymentRows=(payments||[]).map((p:any)=>["payment",p.provider_reference,p.advertiser_accounts?.business_name,p.advertiser_accounts?.contact_email,p.ad_campaigns?.name,p.ad_campaigns?.placement,p.amount_minor,p.currency,p.status,"",p.created_at,p.paid_at]);
   const refundRows=(refunds||[]).map((r:any)=>["refund",r.provider_reference,r.advertiser_accounts?.business_name,r.advertiser_accounts?.contact_email,"","",r.amount_minor,r.currency,r.status,r.reason,r.created_at,""]);
-  const csv=[header,...paymentRows,...refundRows].map(row=>row.map(cell).join(",")).join("\r\n");
+  const disputeRows=(disputes||[]).map((d:any)=>["dispute",d.provider_reference,d.advertiser_accounts?.business_name,d.advertiser_accounts?.contact_email,"","", "", "",d.status,d.event_type+" "+(d.resolution||""),d.created_at,""]);
+  const csv=[header,...paymentRows,...refundRows,...disputeRows].map(row=>row.map(cell).join(",")).join("\r\n");
   return new NextResponse(csv,{headers:{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="dsquare-advertising-financial-report.csv"',"Cache-Control":"private, no-store"}});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to export report."},{status:500});}
 }
