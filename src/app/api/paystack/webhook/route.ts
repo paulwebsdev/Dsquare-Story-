@@ -14,7 +14,7 @@ export async function POST(request:NextRequest){
    const reference=String(data.transaction_reference||data.transaction?.reference||"");if(!reference)return NextResponse.json({received:true,ignored:true});
    const db=createAdsAdminClient();const {data:payment}=await db.from("ad_payments").select("id,advertiser_id,campaign_id").eq("provider_reference",reference).maybeSingle();if(!payment)return NextResponse.json({received:true,ignored:true});
    const status=type==="refund.processed"?"succeeded":type==="refund.failed"?"failed":type==="refund.needs-attention"?"needs_attention":type==="refund.processing"?"processing":"pending";
-   const {data:refund}=await db.from("ad_refunds").select("id").eq("payment_id",payment.id).in("status",["processing","pending","needs_attention","succeeded","failed"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   const {data:refund}=await db.from("ad_refunds").select("id,status").eq("payment_id",payment.id).in("status",["processing","pending","needs_attention","succeeded","failed"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
    const refundStatusChanged=Boolean(refund&&refund.status!==status);
    if(refund)await db.from("ad_refunds").update({status,provider_refund_id:String(data.id||""),provider_response:data,updated_at:new Date().toISOString()}).eq("id",refund.id);
    if(status==="succeeded")await db.from("ad_payments").update({status:"refunded",updated_at:new Date().toISOString()}).eq("id",payment.id);
