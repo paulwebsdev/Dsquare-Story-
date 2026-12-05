@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
-import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,X,Bookmark,Wallet} from "lucide-react";
+import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,Wallet,X,Bookmark,LayoutDashboard} from "lucide-react";
 import {useTheme} from "@/components/theme-provider";
 import {NotificationLink} from "@/components/notification-link";
 import {createClient} from "@/lib/supabase/client";
@@ -10,13 +10,19 @@ const links=[["Home","/",House],["Discover","/discover",Compass],["Write","/writ
 export function SiteHeader(){
  const [open,setOpen]=useState(false);
  const [signedIn,setSignedIn]=useState(false);
+ const [isAdmin,setIsAdmin]=useState(false);
  const {theme,toggleTheme}=useTheme();
  const pathname=usePathname();
  useEffect(()=>{
   const db=createClient();
   let alive=true;
-  db.auth.getUser().then(({data})=>{if(alive)setSignedIn(Boolean(data.user));});
-  const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(alive)setSignedIn(Boolean(session?.user));});
+  const syncUser=(user:{app_metadata?:Record<string,unknown>}|null|undefined)=>{
+   if(!alive)return;
+   setSignedIn(Boolean(user));
+   setIsAdmin(user?.app_metadata?.role==="admin");
+  };
+  db.auth.getUser().then(({data})=>syncUser(data.user));
+  const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>syncUser(session?.user));
   return()=>{alive=false;subscription.unsubscribe();};
  },[]);
  useEffect(()=>{setOpen(false);},[pathname]);
@@ -25,7 +31,7 @@ export function SiteHeader(){
  return <><header className="app-header"><div className="app-header-inner">
   <Link href="/" className="app-brand" aria-label="DSquare Stories home"><span className="app-brand-mark"><BookOpen size={20}/></span><span>DSquare<span>Stories</span><small>READ · IMAGINE · BELONG</small></span></Link>
   <nav className="app-desktop-nav" aria-label="Main navigation">{links.slice(0,3).map(([n,h,I])=><Link key={n} href={h} className={active(h)?"is-active":""} aria-current={active(h)?"page":undefined}><I size={16}/>{n}</Link>)}</nav>
-  <div className="app-header-actions"><NotificationLink/><button className="app-icon-button" onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark mode":"Switch to light mode"}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button>{signedIn?<><Link className="app-signin" href="/library">My Library</Link><Link className="app-signin" href="/wallet">Wallet</Link><Link className="button button-dark app-join" href="/profile/edit">My account</Link></>:<><Link className="app-signin" href="/login">Sign in</Link><Link className="button button-dark app-join" href="/signup">Join free</Link></>}<button className="app-icon-button app-menu-button" onClick={()=>setOpen(!open)} aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="app-mobile-menu">{open?<X/>:<Menu/>}</button></div>
- </div>{open&&<nav id="app-mobile-menu" className="app-mobile-menu" aria-label="Mobile navigation">{links.slice(0,signedIn?6:3).map(([n,h,I])=><Link key={n} href={h} className={active(h)?"is-active":""} aria-current={active(h)?"page":undefined}><I size={17}/>{n}</Link>)}{signedIn?<Link href="/profile/edit" onClick={()=>setOpen(false)}>My account</Link>:<><Link href="/login" onClick={()=>setOpen(false)}>Sign in</Link><Link href="/signup" onClick={()=>setOpen(false)}>Join free</Link></>}</nav>}</header>
+  <div className="app-header-actions"><NotificationLink/><button className="app-icon-button" onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark mode":"Switch to light mode"}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button>{signedIn?<><Link className="app-signin" href="/library">My Library</Link><Link className="app-signin" href="/wallet">Wallet</Link>{isAdmin&&<Link className="app-signin" href="/admin"><LayoutDashboard size={15}/> Admin</Link>}<Link className="button button-dark app-join" href="/profile/edit">My account</Link></>:<><Link className="app-signin" href="/login">Sign in</Link><Link className="button button-dark app-join" href="/signup">Join free</Link></>}<button className="app-icon-button app-menu-button" onClick={()=>setOpen(!open)} aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="app-mobile-menu">{open?<X/>:<Menu/>}</button></div>
+ </div>{open&&<nav id="app-mobile-menu" className="app-mobile-menu" aria-label="Mobile navigation">{links.slice(0,signedIn?6:3).map(([n,h,I])=><Link key={n} href={h} className={active(h)?"is-active":""} aria-current={active(h)?"page":undefined}><I size={17}/>{n}</Link>)}{isAdmin&&<Link href="/admin" className={active("/admin")?"is-active":""} onClick={()=>setOpen(false)}><LayoutDashboard size={17}/>Admin dashboard</Link>}{signedIn?<Link href="/profile/edit" onClick={()=>setOpen(false)}>My account</Link>:<><Link href="/login" onClick={()=>setOpen(false)}>Sign in</Link><Link href="/signup" onClick={()=>setOpen(false)}>Join free</Link></>}</nav>}</header>
  <nav className="app-bottom-nav" aria-label="Main navigation">{links.slice(0,signedIn?6:3).map(([n,h,I])=><Link key={n} href={h} className={active(h)?"is-active":""} aria-current={active(h)?"page":undefined}><I size={20}/><span>{n==="My Library"?"Library":n}</span></Link>)}</nav></>;
 }
