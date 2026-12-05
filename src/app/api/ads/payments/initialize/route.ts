@@ -14,6 +14,7 @@ export async function POST(request:NextRequest){
   if(!account||account.status!=="approved")return NextResponse.json({error:"Your advertiser account must be approved first."},{status:403});
   const {data:campaign}=await admin.from("ad_campaigns").select("id,name,advertiser_id,package_id,review_status,payment_status,starts_at,ends_at").eq("id",body.campaign_id).eq("advertiser_id",account.id).maybeSingle();
   if(!campaign||campaign.review_status!=="approved")return NextResponse.json({error:"This campaign has not been approved for payment."},{status:403});
+  if(campaign.ends_at&&new Date(campaign.ends_at)<=new Date())return NextResponse.json({error:"The campaign end date has passed. Edit the campaign before paying."},{status:400});
   if(campaign.payment_status==="paid")return NextResponse.json({error:"This campaign is already paid."},{status:409});
   const {data:existing}=await admin.from("ad_payments").select("provider_reference,authorization_url,status").eq("campaign_id",campaign.id).eq("status","pending").maybeSingle();
   if(existing){if(existing.authorization_url)return NextResponse.json({authorization_url:existing.authorization_url,reference:existing.provider_reference,reused:true});return NextResponse.json({error:"A payment checkout is already being prepared. Please wait a moment and try again."},{status:409});}
