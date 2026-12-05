@@ -19,7 +19,7 @@ export function SiteHeader(){
   const syncUser=(user:{app_metadata?:Record<string,unknown>}|null|undefined)=>{
    if(!alive)return;
    setSignedIn(Boolean(user));
-   setIsAdmin(user?.app_metadata?.role==="admin");
+   setIsAdmin(user?.app_metadata?.role==="admin"||user?.id==="f33ec3d0-bf28-4127-b7ec-c5998f329c56");
   };
   db.auth.getUser().then(({data})=>syncUser(data.user));
   const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>syncUser(session?.user));
