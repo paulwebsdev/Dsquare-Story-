@@ -214,12 +214,12 @@ create table if not exists public.ad_refunds (
  id uuid primary key default gen_random_uuid(),payment_id uuid not null references public.ad_payments(id) on delete restrict,
  advertiser_id uuid not null references public.advertiser_accounts(id) on delete restrict,provider text not null default 'paystack',
  provider_reference text not null,amount_minor bigint not null check(amount_minor>0),currency text not null default 'NGN',
- status text not null default 'processing' check(status in ('processing','pending','succeeded','failed')),reason text not null,
+ status text not null default 'processing' check(status in ('processing','pending','needs_attention','succeeded','failed')),reason text not null,
  provider_refund_id text,provider_response jsonb not null default '{}'::jsonb,requested_by uuid references auth.users(id),
  created_at timestamptz not null default now(),updated_at timestamptz not null default now()
 );
 create index if not exists ad_refunds_payment_created_idx on public.ad_refunds(payment_id,created_at desc);
-create unique index if not exists ad_refunds_one_open_per_payment_idx on public.ad_refunds(payment_id) where status in ('processing','pending');
+create unique index if not exists ad_refunds_one_open_per_payment_idx on public.ad_refunds(payment_id) where status in ('processing','pending','needs_attention');
 alter table public.ad_refunds enable row level security;
 drop policy if exists "Advertisers read own refunds" on public.ad_refunds;
 create policy "Advertisers read own refunds" on public.ad_refunds for select to authenticated using(exists(select 1 from public.advertiser_accounts a where a.id=advertiser_id and a.user_id=(select auth.uid())) or private.is_dsquare_admin());
