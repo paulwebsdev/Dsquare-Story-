@@ -166,7 +166,7 @@ create trigger notify_advertising_payment_success after update of status on publ
 
 create or replace function public.process_advertising_payment(p_reference text,p_amount_minor bigint,p_currency text,p_status text,p_transaction_id text)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_payment public.ad_payments%rowtype;v_campaign public.ad_campaigns%rowtype;v_duration integer;v_start timestamptz;v_end timestamptz;v_invoice_number text;v_campaign_status text;
+declare v_payment public.ad_payments%rowtype;v_campaign public.ad_campaigns%rowtype;v_duration integer;v_package_active boolean;v_advertiser_status text;v_start timestamptz;v_end timestamptz;v_invoice_number text;v_campaign_status text;
 begin
  if p_status<>'success' then raise exception 'Paystack payment is not successful';end if;
  select * into v_payment from public.ad_payments where provider_reference=p_reference for update;
@@ -175,11 +175,13 @@ begin
  if v_payment.status='paid' then return jsonb_build_object('ok',true,'already_processed',true);end if;
  if v_payment.status<>'pending' then raise exception 'This advertising payment order is no longer payable';end if;
  select * into v_campaign from public.ad_campaigns where id=v_payment.campaign_id for update;
- if not found then raise exception 'Campaign not found';end if;
- if v_campaign.review_status<>'approved' then raise exception 'Campaign is not approved';end if;
- select duration_days into v_duration from public.advertising_packages where id=v_payment.package_id;
- if v_duration is null then raise exception 'Advertising package is missing';end if;
- v_start:=coalesce(v_campaign.starts_at,now());v_end:=coalesce(v_campaign.ends_at,v_start+make_interval(days=>v_duration));
+ if not found or v_campaign.review_status<>'approved' then raise exception 'Campaign is not approved';end if;
+ select status into v_advertiser_status from public.advertiser_accounts where id=v_payment.advertiser_id;
+ if v_advertiser_status<>'approved' then raise exception 'Advertiser account is not approved';end if;
+ select duration_days,is_active into v_duration,v_package_active from public.advertising_packages where id=v_payment.package_id;
+ if v_duration is null or v_package_active is not true then raise exception 'Advertising package is unavailable';end if;
+ v_start:=case when v_campaign.starts_at is null or v_campaign.starts_at<now() then now() else v_campaign.starts_at end;
+ v_end:=coalesce(v_campaign.ends_at,v_start+make_interval(days=>v_duration));
  if v_end<=v_start then raise exception 'Campaign end must be after its start';end if;
  if v_start>now() then v_campaign_status:='scheduled';elsif v_end<=now() then v_campaign_status:='completed';else v_campaign_status:='active';end if;
  update public.ad_payments set status='paid',paid_at=now(),provider_transaction_id=p_transaction_id,updated_at=now() where id=v_payment.id;
