@@ -15,6 +15,7 @@ export async function POST(request:NextRequest){
   const reference=event.data?.reference;
   if(!reference) return NextResponse.json({error:"Missing transaction reference."},{status:400});
   try{
+    if(event.data?.metadata?.product_type==="advertising"){await verifyAndActivateAdPayment(reference);return NextResponse.json({received:true,processed:true,product:"advertising"});}
     await verifyAndCreditPaystackPurchase(reference);
     return NextResponse.json({received:true,processed:true});
   }catch(error){
