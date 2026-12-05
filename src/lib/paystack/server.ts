@@ -18,16 +18,26 @@ function safeHexEqual(expectedHex:string,receivedHex:string){
 export function verifyPaystackWebhook(rawBody:string,headers:Headers){
   const signingSecret=process.env.PAYSTACK_WEBHOOK_SECRET;
   const modern=headers.get("paystack-signature");
-  if(modern){
-    if(!signingSecret) return false;
+  if(modern&&signingSecret){
     const parts=modern.split(",");
-    const timestamp=parts.find(part=>part.trim().startsWith("t="))?.trim().slice(2);
-    const timestampNumber=Number(timestamp);
-    if(!timestamp||!Number.isFinite(timestampNumber)||Math.abs(Date.now()/1000-timestampNumber)>300) return false;
-    const expected=createHmac("sha512",signingSecret).update(timestamp+"."+rawBody).digest("hex");
-    const signatures=parts.filter(part=>part.trim().startsWith("v1=")).map(part=>part.trim().slice(3).split(":").pop()||"");
-    return signatures.some(signature=>safeHexEqual(expected,signature));
+    const timestampPart=parts.find(part=>part.trim().startsWith("t="))?.trim().slice(2);
+    const timestampNumber=Number(timestampPart);
+    if(timestampPart&&/^\\d+$/.test(timestampPart)&&Number.isFinite(timestampNumber)&&Math.abs(Date.now()/1000-timestampNumber)<=300){
+      const expected=createHmac("sha512",signingSecret).update(timestampPart+"."+rawBody).digest("hex");
+      const signatures=parts
+        .filter(part=>part.trim().startsWith("v1="))
+        .map(part=>{
+          const value=part.trim().slice(3);
+          const separator=value.indexOf(":");
+          return separator>=0?value.slice(separator+1):"";
+        });
+      if(signatures.some(signature=>safeHexEqual(expected,signature))) return true;
+    }
   }
+
+  // Paystack sends this legacy header alongside Paystack-Signature while the
+  // account still has an API secret key. Keep it as a verified fallback during
+  // migration to webhook signing secrets.
   const legacy=headers.get("x-paystack-signature");
   const secret=process.env.PAYSTACK_SECRET_KEY;
   if(!legacy||!secret) return false;
