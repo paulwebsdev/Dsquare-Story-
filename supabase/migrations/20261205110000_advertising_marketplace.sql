@@ -43,7 +43,7 @@ create table if not exists public.ad_events (
 );
 alter table public.ad_events add column if not exists ip_hash text;
 alter table public.notifications drop constraint if exists notifications_type_check;
-alter table public.notifications add constraint notifications_type_check check(type in ('new_follower','new_comment','new_reply','story_liked','platform_announcement','advertiser_account_status','advertising_campaign_review','advertising_payment_success'));
+alter table public.notifications add constraint notifications_type_check check(type in ('new_follower','new_comment','new_reply','story_liked','platform_announcement','advertiser_account_status','advertising_campaign_review','advertising_payment_success','advertising_refund_status','advertising_payment_dispute'));
 create table if not exists public.ad_invoices (
  id uuid primary key default gen_random_uuid(), payment_id uuid not null unique references public.ad_payments(id) on delete restrict,
  advertiser_id uuid not null references public.advertiser_accounts(id) on delete restrict,
