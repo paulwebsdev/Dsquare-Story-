@@ -223,9 +223,8 @@ create unique index if not exists ad_refunds_one_open_per_payment_idx on public.
 alter table public.ad_refunds enable row level security;
 drop policy if exists "Advertisers read own refunds" on public.ad_refunds;
 create policy "Advertisers read own refunds" on public.ad_refunds for select to authenticated using(exists(select 1 from public.advertiser_accounts a where a.id=advertiser_id and a.user_id=(select auth.uid())) or private.is_dsquare_admin());
-drop policy if exists "Admins manage refunds" on public.ad_refunds;
-create policy "Admins manage refunds" on public.ad_refunds for all to authenticated using(private.is_dsquare_admin()) with check(private.is_dsquare_admin());
 grant select on public.ad_refunds to authenticated;
+revoke insert,update,delete on public.ad_refunds from authenticated;
 grant select,insert,update on public.ad_refunds to service_role;
 
 create table if not exists public.ad_payment_disputes (
@@ -239,9 +238,8 @@ create index if not exists ad_payment_disputes_status_created_idx on public.ad_p
 alter table public.ad_payment_disputes enable row level security;
 drop policy if exists "Advertisers read own disputes" on public.ad_payment_disputes;
 create policy "Advertisers read own disputes" on public.ad_payment_disputes for select to authenticated using(exists(select 1 from public.advertiser_accounts a where a.id=advertiser_id and a.user_id=(select auth.uid())) or private.is_dsquare_admin());
-drop policy if exists "Admins manage disputes" on public.ad_payment_disputes;
-create policy "Admins manage disputes" on public.ad_payment_disputes for all to authenticated using(private.is_dsquare_admin()) with check(private.is_dsquare_admin());
 grant select on public.ad_payment_disputes to authenticated;
+revoke insert,update,delete on public.ad_payment_disputes from authenticated;
 grant select,insert,update on public.ad_payment_disputes to service_role;
 
 -- Every advertiser creative is a remote HTTPS image URL; no ad-image bucket is used.
@@ -266,3 +264,10 @@ begin
  end if;
  return new;
 end;$$;
+
+create index if not exists ad_events_user_id_idx on public.ad_events(user_id) where user_id is not null;
+create index if not exists ad_payments_package_id_idx on public.ad_payments(package_id);
+create index if not exists ad_payment_disputes_advertiser_id_idx on public.ad_payment_disputes(advertiser_id);
+create index if not exists ad_payment_disputes_payment_id_idx on public.ad_payment_disputes(payment_id);
+create index if not exists ad_refunds_advertiser_id_idx on public.ad_refunds(advertiser_id);
+create index if not exists ad_refunds_requested_by_idx on public.ad_refunds(requested_by) where requested_by is not null;
