@@ -27,6 +27,7 @@ export async function POST(request:NextRequest){
   const paystack=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+getPaystackApiSecret(),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:user.email,amount:String(pack.price_minor),currency:pack.currency,reference,callback_url:callback.toString(),metadata:{product_type:"advertising",campaign_id:campaign.id,package_id:pack.id}}),cache:"no-store"});
   const result=await paystack.json().catch(()=>null) as {status?:boolean;message?:string;data?:{authorization_url?:string}}|null;
   if(!paystack.ok||!result?.status||!result.data?.authorization_url){await admin.from("ad_payments").update({status:"failed",updated_at:new Date().toISOString()}).eq("provider_reference",reference);return NextResponse.json({error:result?.message||"Unable to start Paystack checkout."},{status:502});}
-  await admin.from("ad_payments").update({authorization_url:result.data.authorization_url,updated_at:new Date().toISOString()}).eq("provider_reference",reference).eq("status","pending");\n  return NextResponse.json({authorization_url:result.data.authorization_url,reference});
+  await admin.from("ad_payments").update({authorization_url:result.data.authorization_url,updated_at:new Date().toISOString()}).eq("provider_reference",reference).eq("status","pending");
+  return NextResponse.json({authorization_url:result.data.authorization_url,reference});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to create advertising payment."},{status:500});}
 }
