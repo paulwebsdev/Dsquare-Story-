@@ -24,6 +24,7 @@ export async function POST(request:NextRequest){
   const providerStatus=String(result.data.status||"pending").toLowerCase();const status=providerStatus==="processed"||providerStatus==="success"?"succeeded":providerStatus==="failed"?"failed":providerStatus==="needs-attention"?"needs_attention":providerStatus==="processing"?"processing":"pending";
   await db.from("ad_refunds").update({status,provider_refund_id:String(result.data.id||""),provider_response:result.data,updated_at:new Date().toISOString()}).eq("id",refund.id);
   if(status==="succeeded")await db.from("ad_payments").update({status:"refunded",updated_at:new Date().toISOString()}).eq("id",payment.id);
+  await db.from("admin_audit_logs").insert({admin_id:user.id,action:"advertising_refund_requested",target_type:"ad_payment",target_id:payment.id,details:{reason:body.reason.trim(),status,amount_minor:payment.amount_minor}});
   return NextResponse.json({ok:true,status,message:status==="succeeded"?"Refund completed.":"Refund submitted to Paystack and is awaiting processing."});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to process refund."},{status:500});}
 }
