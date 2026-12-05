@@ -1,8 +1,11 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 export function CreatorGift({creatorId,storyId}:{creatorId:string;storyId:string}){
- const [amount,setAmount]=useState(10);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
+ const [amount,setAmount]=useState(10);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [giftEligible,setGiftEligible]=useState<boolean|null>(null);
+ useEffect(()=>{let active=true;const db=createClient();void db.rpc("get_creator_level_public",{p_creator_id:creatorId}).then(({data,error})=>{if(active)setGiftEligible(!error&&data?.can_receive_gifts===true);});return()=>{active=false;};},[creatorId]);
  async function send(){setBusy(true);setNotice("");const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user){setNotice("Sign in to send a gift.");setBusy(false);return;}const {error}=await db.rpc("send_creator_gift",{p_creator_id:creatorId,p_story_id:storyId,p_amount:amount,p_message:message.trim()});if(error){setNotice(error.message);setBusy(false);return;}setNotice("Your gift was sent. Thank you for supporting this writer!");setMessage("");setBusy(false);}
+ if(giftEligible===null)return null;
+ if(!giftEligible)return <section className="creator-gift-card"><div><span className="eyebrow">CREATOR REWARDS</span><h3>Reader gifts are locked</h3><p>This writer unlocks D-Coin gifts after reaching Rising Writer (Level 2).</p></div></section>;
  return <section className="creator-gift-card"><div><span className="eyebrow">SUPPORT THE WRITER</span><h3>Send a D-Coin gift</h3><p>Show appreciation for this story with a gift to its writer.</p></div><div className="gift-controls"><label>Gift amount<select value={amount} onChange={e=>setAmount(Number(e.target.value))}><option value={10}>10 D-Coins</option><option value={25}>25 D-Coins</option><option value={50}>50 D-Coins</option><option value={100}>100 D-Coins</option><option value={250}>250 D-Coins</option></select></label><label>Message (optional)<input maxLength={240} value={message} onChange={e=>setMessage(e.target.value)} placeholder="A note for the writer"/></label><button className="button button-dark" disabled={busy} onClick={()=>void send()}>{busy?"Sending…":`Send ${amount} D-Coins`}</button></div><p className="muted">The full gift amount is deducted from your wallet. The writer receives 90% in D-Coins; the platform retains 10%. Gifts are not cash payouts.</p>{notice&&<p role="status" className="reader-message">{notice}</p>}</section>;
 }
