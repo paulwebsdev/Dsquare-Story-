@@ -15,23 +15,27 @@ export async function POST(request:NextRequest){
    const db=createAdsAdminClient();const {data:payment}=await db.from("ad_payments").select("id,advertiser_id,campaign_id").eq("provider_reference",reference).maybeSingle();if(!payment)return NextResponse.json({received:true,ignored:true});
    const status=type==="refund.processed"?"succeeded":type==="refund.failed"?"failed":type==="refund.needs-attention"?"needs_attention":type==="refund.processing"?"processing":"pending";
    const {data:refund}=await db.from("ad_refunds").select("id").eq("payment_id",payment.id).in("status",["processing","pending","needs_attention","succeeded","failed"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   const refundStatusChanged=Boolean(refund&&refund.status!==status);
    if(refund)await db.from("ad_refunds").update({status,provider_refund_id:String(data.id||""),provider_response:data,updated_at:new Date().toISOString()}).eq("id",refund.id);
    if(status==="succeeded")await db.from("ad_payments").update({status:"refunded",updated_at:new Date().toISOString()}).eq("id",payment.id);
    if(status==="failed")await db.from("ad_payments").update({status:"paid",updated_at:new Date().toISOString()}).eq("id",payment.id);
-   const {data:account}=await db.from("advertiser_accounts").select("contact_email").eq("id",payment.advertiser_id).maybeSingle();
-   try{await sendAdvertiserNotice(account?.contact_email,"Advertising refund "+status,status==="succeeded"?"Paystack confirms your advertising refund has been processed. Bank posting may take additional business days.":status==="failed"?"Paystack could not complete the refund. Please contact support if you need assistance.":"Your advertising refund is being processed by Paystack.","ad-refund-"+reference+"-"+type);}catch{}
+   const {data:account}=await db.from("advertiser_accounts").select("user_id,contact_email").eq("id",payment.advertiser_id).maybeSingle();
+   if(refundStatusChanged&&account?.user_id)await db.from("notifications").insert({recipient_id:account.user_id,type:"advertising_refund_status",message:"Your advertising refund status is now "+status+".",is_read:false});
+   try{if(refundStatusChanged)await sendAdvertiserNotice(account?.contact_email,"Advertising refund "+status,status==="succeeded"?"Paystack confirms your advertising refund has been processed. Bank posting may take additional business days.":status==="failed"?"Paystack could not complete the refund. Please contact support if you need assistance.":"Your advertising refund is being processed by Paystack.","ad-refund-"+reference+"-"+type);}catch{}
    return NextResponse.json({received:true,processed:true,product:"advertising_refund"});
   }
   if(type==="charge.dispute.create"||type==="charge.dispute.remind"||type==="charge.dispute.resolve"){
    const reference=String(data.transaction?.reference||data.transaction_reference||"");if(!reference)return NextResponse.json({received:true,ignored:true});
    const db=createAdsAdminClient();const {data:payment}=await db.from("ad_payments").select("id,advertiser_id,campaign_id").eq("provider_reference",reference).maybeSingle();if(!payment)return NextResponse.json({received:true,ignored:true});
    const status=type==="charge.dispute.resolve"?"resolved":type==="charge.dispute.remind"?"reminded":"open";
-   const {data:existing}=await db.from("ad_payment_disputes").select("id").eq("payment_id",payment.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   const {data:existing}=await db.from("ad_payment_disputes").select("id,status").eq("payment_id",payment.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   const disputeStatusChanged=!existing||existing.status!==status;
    if(existing)await db.from("ad_payment_disputes").update({provider_dispute_id:String(data.id||""),event_type:type,status,resolution:data.resolution||null,provider_payload:data,updated_at:new Date().toISOString()}).eq("id",existing.id);
    else await db.from("ad_payment_disputes").insert({payment_id:payment.id,advertiser_id:payment.advertiser_id,provider_reference:reference,provider_dispute_id:String(data.id||""),event_type:type,status,resolution:data.resolution||null,provider_payload:data});
    if(status!=="resolved")await db.from("ad_campaigns").update({status:"paused",updated_at:new Date().toISOString()}).eq("id",payment.campaign_id);
-   const {data:account}=await db.from("advertiser_accounts").select("contact_email").eq("id",payment.advertiser_id).maybeSingle();
-   try{await sendAdvertiserNotice(account?.contact_email,"Advertising payment dispute",status==="resolved"?"Paystack has updated the dispute on your advertising payment. DSquare Stories has recorded the resolution.":"A payment dispute has been opened on your advertising campaign. The campaign has been paused while the payment issue is reviewed.","ad-dispute-"+reference+"-"+type);}catch{}
+   const {data:account}=await db.from("advertiser_accounts").select("user_id,contact_email").eq("id",payment.advertiser_id).maybeSingle();
+   if(disputeStatusChanged&&account?.user_id)await db.from("notifications").insert({recipient_id:account.user_id,type:"advertising_payment_dispute",message:"A payment dispute update has been received for your advertising payment. Check the advertiser centre.",is_read:false});
+   try{if(disputeStatusChanged)await sendAdvertiserNotice(account?.contact_email,"Advertising payment dispute",status==="resolved"?"Paystack has updated the dispute on your advertising payment. DSquare Stories has recorded the resolution.":"A payment dispute has been opened on your advertising campaign. The campaign has been paused while the payment issue is reviewed.","ad-dispute-"+reference+"-"+type);}catch{}
    return NextResponse.json({received:true,processed:true,product:"advertising_dispute"});
   }
   if(type!=="charge.success")return NextResponse.json({received:true});
