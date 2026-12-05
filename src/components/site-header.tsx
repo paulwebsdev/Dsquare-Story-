@@ -16,7 +16,7 @@ export function SiteHeader(){
  useEffect(()=>{
   const db=createClient();
   let alive=true;
-  const syncUser=(user:{app_metadata?:Record<string,unknown>}|null|undefined)=>{
+  const syncUser=(user:{id?:string;app_metadata?:Record<string,unknown>}|null|undefined)=>{
    if(!alive)return;
    setSignedIn(Boolean(user));
    setIsAdmin(user?.app_metadata?.role==="admin"||user?.id==="f33ec3d0-bf28-4127-b7ec-c5998f329c56");
