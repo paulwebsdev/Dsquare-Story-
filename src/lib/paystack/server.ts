@@ -1,6 +1,13 @@
 import {createHmac,timingSafeEqual} from "node:crypto";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 
+export function getPaystackApiSecret(){
+  const mode=process.env.PAYSTACK_MODE==="test"?"test":"live";
+  const secret=mode==="test"?process.env.PAYSTACK_TEST_SECRET_KEY:process.env.PAYSTACK_SECRET_KEY;
+  if(!secret) throw new Error(mode==="test"?"Paystack test secret key is not configured on the server.":"Paystack live secret key is not configured on the server.");
+  return secret;
+}
+
 export function createPaystackAdminClient(){
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -39,15 +46,15 @@ export function verifyPaystackWebhook(rawBody:string,headers:Headers){
   // account still has an API secret key. Keep it as a verified fallback during
   // migration to webhook signing secrets.
   const legacy=headers.get("x-paystack-signature");
-  const secret=process.env.PAYSTACK_SECRET_KEY;
-  if(!legacy||!secret) return false;
+  let secret:string;
+  try{secret=getPaystackApiSecret();}catch{return false;}
+  if(!legacy) return false;
   const expected=createHmac("sha512",secret).update(rawBody).digest("hex");
   return safeHexEqual(expected,legacy);
 }
 
 export async function verifyAndCreditPaystackPurchase(reference:string){
-  const secret=process.env.PAYSTACK_SECRET_KEY;
-  if(!secret) throw new Error("Paystack secret key is not configured on the server.");
+  const secret=getPaystackApiSecret();
   const response=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{
     method:"GET",headers:{Authorization:"Bearer "+secret,Accept:"application/json"},cache:"no-store"
   });
