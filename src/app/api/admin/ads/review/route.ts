@@ -32,6 +32,7 @@ export async function POST(request:NextRequest){
     subject="Campaign "+body.status+": "+c.name;message="Your campaign delivery has been "+body.status+".";
    }
   }
+  await db.from("admin_audit_logs").insert({admin_id:user.id,action:"advertising_"+body.kind+"_"+body.status,target_type:body.kind==="account"?"advertiser_account":"ad_campaign",target_id:body.id,details:{reason:body.reason||null}});
   let emailSent=false;try{const result=await sendAdvertiserNotice(email,subject,message,"ads-"+body.kind+"-"+body.id+"-"+body.status);emailSent=result.sent;}catch{}
   return NextResponse.json({ok:true,email_sent:emailSent});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to update advertising status."},{status:500});}
