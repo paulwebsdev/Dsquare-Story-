@@ -15,6 +15,9 @@ export async function GET(request:NextRequest){
   let rq=db.from("ad_refunds").select("provider_reference,amount_minor,currency,status,reason,created_at,advertiser_accounts(business_name,contact_email)").order("created_at",{ascending:false}).limit(10000);
   if(from)rq=rq.gte("created_at",from);if(to)rq=rq.lte("created_at",to+"T23:59:59.999Z");
   const {data:refunds,error:refundError}=await rq;if(refundError)throw refundError;
+  let dq=db.from("ad_payment_disputes").select("provider_reference,event_type,status,resolution,created_at,advertiser_accounts(business_name,contact_email)").order("created_at",{ascending:false}).limit(10000);
+  if(from)dq=dq.gte("created_at",from);if(to)dq=dq.lte("created_at",to+"T23:59:59.999Z");
+  const {data:disputes,error:disputeError}=await dq;if(disputeError)throw disputeError;
   const header=["Record type","Reference","Advertiser","Email","Campaign","Placement","Amount minor","Currency","Status","Reason","Created at","Paid at"];
   const paymentRows=(payments||[]).map((p:any)=>["payment",p.provider_reference,p.advertiser_accounts?.business_name,p.advertiser_accounts?.contact_email,p.ad_campaigns?.name,p.ad_campaigns?.placement,p.amount_minor,p.currency,p.status,"",p.created_at,p.paid_at]);
   const refundRows=(refunds||[]).map((r:any)=>["refund",r.provider_reference,r.advertiser_accounts?.business_name,r.advertiser_accounts?.contact_email,"","",r.amount_minor,r.currency,r.status,r.reason,r.created_at,""]);
