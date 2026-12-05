@@ -115,7 +115,9 @@ begin
   if tg_op='INSERT' then new.status:='pending'; elsif new.status is distinct from old.status or new.user_id is distinct from old.user_id then raise exception 'Advertiser status and ownership can only be changed by an administrator'; end if;
  elsif tg_table_name='ad_campaigns' then
   if tg_op='INSERT' then new.status:='draft';new.review_status:='pending';new.payment_status:='pending';new.paid_at:=null;new.price_minor:=null;new.impressions:=0;new.clicks:=0;
-  elsif new.advertiser_id is distinct from old.advertiser_id or new.package_id is distinct from old.package_id or new.status is distinct from old.status or new.payment_status is distinct from old.payment_status or new.paid_at is distinct from old.paid_at or new.price_minor is distinct from old.price_minor or new.impressions is distinct from old.impressions or new.clicks is distinct from old.clicks or new.rejection_reason is distinct from old.rejection_reason or (new.review_status is distinct from old.review_status and not(old.review_status='rejected' and new.review_status='pending')) then raise exception 'Campaign approval, payment and delivery fields are administrator-controlled'; end if;
+  else
+   if new.package_id is distinct from old.package_id and not exists(select 1 from public.advertising_packages p where p.id=new.package_id and p.is_active) then raise exception 'Choose an active advertising package';end if;
+   if new.advertiser_id is distinct from old.advertiser_id or new.status is distinct from old.status or new.payment_status is distinct from old.payment_status or new.paid_at is distinct from old.paid_at or new.price_minor is distinct from old.price_minor or new.impressions is distinct from old.impressions or new.clicks is distinct from old.clicks or new.rejection_reason is distinct from old.rejection_reason or (new.review_status is distinct from old.review_status and not(old.review_status='rejected' and new.review_status='pending')) then raise exception 'Campaign approval, payment and delivery fields are administrator-controlled'; end if;
  end if;
  return new;
 end;$$;
