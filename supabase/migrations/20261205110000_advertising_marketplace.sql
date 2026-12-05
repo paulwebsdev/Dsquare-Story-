@@ -23,6 +23,8 @@ alter table public.ad_campaigns add column if not exists advertiser_id uuid refe
  add column if not exists payment_status text not null default 'not_required' check(payment_status in ('not_required','pending','paid','failed','refunded')),
  add column if not exists impressions bigint not null default 0, add column if not exists clicks bigint not null default 0,
  add column if not exists updated_at timestamptz not null default now();
+alter table public.ad_campaigns drop constraint if exists ad_campaigns_status_check;
+alter table public.ad_campaigns add constraint ad_campaigns_status_check check(status in ('draft','scheduled','active','paused','completed','ended'));
 create table if not exists public.ad_payments (
  id uuid primary key default gen_random_uuid(), advertiser_id uuid not null references public.advertiser_accounts(id) on delete restrict,
  campaign_id uuid not null references public.ad_campaigns(id) on delete restrict,
