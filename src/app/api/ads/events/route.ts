@@ -11,7 +11,6 @@ export async function POST(request:NextRequest){
  const auth=await createClient();const {data:{user}}=auth?await auth.auth.getUser():{data:{user:null}};
  const {error}=await admin.from("ad_events").insert({campaign_id:campaign.id,event_type:body.event_type,event_key:body.event_key,user_id:user?.id||null});
  if(error&&error.code!=="23505")throw error;
- if(!error){const column=body.event_type==="impression"?"impressions":"clicks";const {data:current}=await admin.from("ad_campaigns").select(column).eq("id",campaign.id).maybeSingle();await admin.from("ad_campaigns").update({[column]:Number(current?.[column]||0)+1,updated_at:now.toISOString()}).eq("id",campaign.id);}
  return NextResponse.json({ok:true});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to record ad event."},{status:500});}
 }
