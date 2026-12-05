@@ -7,5 +7,5 @@ export async function AdPlacement({placement="homepage"}:{placement:"homepage"|"
  if(!data)return null;
  let destination:string|undefined;try{const u=new URL(data.destination_url||"");if(u.protocol==="https:")destination=u.toString()}catch{}
  const content=<><AdEventTracker campaignId={data.id}/><span className="ad-label">ADVERTISEMENT</span>{data.image_url&&<img src={data.image_url} alt="" loading="lazy"/>}<strong>{data.name}</strong></>;
- return <aside className="ad-placement" aria-label="Advertisement">{destination?<Link href={destination} target="_blank" rel="sponsored noopener noreferrer">{content}</Link>:content}</aside>;
+ return <aside className="ad-placement" aria-label="Advertisement">{destination?<Link href={"/api/ads/"+data.id+"/click"} target="_blank" rel="sponsored noopener noreferrer">{content}</Link>:content}</aside>;
 }
