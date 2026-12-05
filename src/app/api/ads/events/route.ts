@@ -5,7 +5,7 @@ import {createAdsAdminClient} from "@/lib/ads/server";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function POST(request:NextRequest){
  const body=await request.json().catch(()=>null) as {campaign_id?:string;event_type?:string;event_key?:string}|null;
- if(!body?.campaign_id||!body.event_key||!["impression","click"].includes(body.event_type||""))return NextResponse.json({error:"Invalid ad event."},{status:400});
+ if(!body?.campaign_id||!body.event_key||body.event_type!=="impression")return NextResponse.json({error:"Invalid ad event."},{status:400});
  if(!/^[0-9a-f-]{36}$/i.test(body.event_key))return NextResponse.json({error:"Invalid event key."},{status:400});
  try{
   const admin=createAdsAdminClient();const now=new Date();
@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
   if(ipHash){
    const {count}=await admin.from("ad_events").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).gte("created_at",new Date(Date.now()-60000).toISOString());
    if((count||0)>=80)return NextResponse.json({error:"Ad event limit reached."},{status:429});
-   const windowMs=body.event_type==="impression"?30*60*1000:2*60*1000;
+   const windowMs=30*60*1000;
    const {data:recent}=await admin.from("ad_events").select("id").eq("campaign_id",campaign.id).eq("event_type",body.event_type).eq("ip_hash",ipHash).gte("created_at",new Date(Date.now()-windowMs).toISOString()).limit(1);
    if(recent?.length)return NextResponse.json({ok:true,deduplicated:true});
   }
