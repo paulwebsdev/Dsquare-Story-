@@ -14,7 +14,8 @@ export async function verifyAndActivateAdPayment(reference:string){
  const result=await response.json().catch(()=>null) as {status?:boolean;message?:string;data?:{status?:string;reference?:string;amount?:number;currency?:string;domain?:string;id?:number}}|null;
  if(!response.ok||!result?.status||!result.data)throw new Error(result?.message||"Paystack could not verify this advertising payment.");
  const p=result.data;const expected=process.env.PAYSTACK_MODE==="test"?"test":"live";
- if(p.domain!==expected||p.status!=="success"||p.reference!==reference||p.amount!==Number(payment.amount_minor)||p.currency!==payment.currency)throw new Error("Paystack payment details do not match this campaign order.");
+ if(p.domain!==expected||p.reference!==reference||p.amount!==Number(payment.amount_minor)||p.currency!==payment.currency)throw new Error("Paystack payment details do not match this campaign order.");
+ if(p.status!=="success"){if(p.status==="failed"||p.status==="abandoned")await admin.from("ad_payments").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",payment.id).eq("status","pending");throw new Error("Paystack reports this advertising payment as "+String(p.status||"not successful")+". You can start a new checkout if the payment failed.");}
  const {data,error:fulfillmentError}=await admin.rpc("process_advertising_payment",{p_reference:reference,p_amount_minor:p.amount,p_currency:p.currency,p_status:p.status,p_transaction_id:String(p.id||"")});
  if(fulfillmentError)throw new Error(fulfillmentError.message);
  return data as {ok:boolean;already_processed?:boolean;invoice_number?:string};
