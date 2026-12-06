@@ -25,8 +25,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  return [...staticRoutes,
   ...storyRows.map(s=>({url:base+"/story/"+s.slug,lastModified:s.updated_at||s.published_at||undefined,changeFrequency:"weekly" as const,priority:.8})),
   ...(writers||[]).map(w=>({url:base+"/writer/"+w.username,lastModified:w.updated_at||undefined,changeFrequency:"weekly" as const,priority:.6})),
-  ...(publicLists||[]).map(list=>({url:base+"/reading-lists/"+list.id,lastModified:list.updated_at||undefined,changeFrequency:"weekly" as const,priority:.5})),
-  ...(readingLists||[]).map(list=>({url:base+"/reading-lists/"+list.id,lastModified:list.updated_at||undefined,changeFrequency:"weekly" as const,priority:.4})),
+  ...(readingLists||[]).map(list=>({url:base+"/reading-lists/"+list.id,lastModified:list.updated_at||undefined,changeFrequency:"weekly" as const,priority:.5})),
   ...(chapters||[]).flatMap(ch=>{const slug=slugById.get(ch.story_id);return slug?[{url:base+"/story/"+slug+"/chapter/"+ch.chapter_number,lastModified:ch.updated_at||undefined,changeFrequency:"monthly" as const,priority:.6}]:[];})
  ];
 }
