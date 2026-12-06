@@ -37,6 +37,9 @@ create table if not exists public.creator_withdrawal_audit (
 alter table public.creator_withdrawal_audit enable row level security;
 revoke all on public.creator_withdrawal_audit from anon,authenticated;
 grant select,insert on public.creator_withdrawal_audit to service_role;
+drop policy if exists "Admins read creator withdrawal audit" on public.creator_withdrawal_audit;
+create policy "Admins read creator withdrawal audit" on public.creator_withdrawal_audit for select to authenticated using((select private.is_dsquare_admin()));
+grant select on public.creator_withdrawal_audit to authenticated;
 create index if not exists creator_withdrawal_audit_request_idx on public.creator_withdrawal_audit(withdrawal_id,created_at desc);
 
 alter table public.creator_earnings add column if not exists settlement_reference text;
