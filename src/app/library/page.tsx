@@ -19,7 +19,8 @@ export default async function LibraryPage(){
  ]);
  const progressRows=(progress||[]) as unknown as ProgressRow[];
  const bookmarkRows=(bookmarks||[]) as unknown as BookmarkRow[];
- const historyRows=(history||[]) as unknown as HistoryRow[];\n const completedRows=(completedData||[]) as CompletedStory[];
+ const historyRows=(history||[]) as unknown as HistoryRow[];
+ const completedRows=(completedData||[]) as CompletedStory[];
  return <div className="app-page library-page">
   <section className="library-welcome"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section>
   <section className="app-section"><div className="app-section-heading"><h2>Continue reading</h2></div>
@@ -29,7 +30,8 @@ export default async function LibraryPage(){
   <section className="app-section"><div className="app-section-heading"><h2>Reading history</h2><span className="muted">Latest 50 chapters</span></div>
    {historyRows.length?<div className="library-list">{historyRows.map(row=><Link key={row.id} href={row.stories?.slug&&row.chapters?.chapter_number?"/story/"+row.stories.slug+"/chapter/"+row.chapters.chapter_number:"/discover"}><strong>{row.stories?.title||"Story"} · {row.chapters?.title||"Chapter"}</strong><span>{row.completed_at?"Completed":Math.round(Math.min(100,Math.max(0,Number(row.progress_percent)||0)))+"% read"} · {new Date(row.last_read_at).toLocaleDateString()} →</span></Link>)}</div>:<div className="empty-state"><p>Chapters you read will appear here, including completed chapters.</p></div>}
   </section>
-  <section className="app-section"><div className="app-section-heading"><h2>Completed stories</h2><span className="muted">{completedRows.length} finished</span></div>{completedRows.length?<div className="library-list">{completedRows.map(row=><Link key={row.story_id} href={"/story/"+row.slug}><strong>{row.title}</strong><span>Finished all {row.chapter_count} published chapters · {new Date(row.completed_at).toLocaleDateString()} →</span></Link>)}</div>:<div className="empty-state"><p>Finish every published chapter in a story and it will appear here.</p></div>}</section>\n  <section className="app-section"><div className="app-section-heading"><h2>Saved stories</h2></div>
+  <section className="app-section"><div className="app-section-heading"><h2>Completed stories</h2><span className="muted">{completedRows.length} finished</span></div>{completedRows.length?<div className="library-list">{completedRows.map(row=><Link key={row.story_id} href={"/story/"+row.slug}><strong>{row.title}</strong><span>Finished all {row.chapter_count} published chapters · {new Date(row.completed_at).toLocaleDateString()} →</span></Link>)}</div>:<div className="empty-state"><p>Finish every published chapter in a story and it will appear here.</p></div>}</section>
+  <section className="app-section"><div className="app-section-heading"><h2>Saved stories</h2></div>
    {bookmarkRows.length?<div className="library-list">{bookmarkRows.map((row)=><Link key={row.stories?.id||row.created_at} href={row.stories?.slug?`/story/${row.stories.slug}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>Open story →</span></Link>)}</div>:<div className="empty-state"><p>Save stories while reading and they will be kept here.</p></div>}
   </section>
  </div>;
