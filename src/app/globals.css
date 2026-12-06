@@ -174,3 +174,8 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .reader-theme-night .reader-prose{color:#e7e7e7}
 .reader-theme-night .reader-tools,.reader-theme-night .reader-tools button{color:#e7e7e7}
 .reader-theme-sepia .reader-tools,.reader-theme-sepia .reader-tools button{color:#493b2a}
+
+.creator-achievements{margin-top:16px}
+.creator-achievements span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font-size:.84rem;background:#f2f4f8;color:#667085}
+.creator-achievements .achievement-earned{background:#e8f6ee;color:#176b3a}
+.creator-achievements .achievement-locked{opacity:.72}
