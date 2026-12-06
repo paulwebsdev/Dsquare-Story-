@@ -1,1 +1,5 @@
-import type {MetadataRoute} from "next";export default function robots():MetadataRoute.Robots{return {rules:{userAgent:"*",allow:"/",disallow:["/studio","/profile"]},sitemap:(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquareweb.name.ng")+"/sitemap.xml"};}
+import type {MetadataRoute} from "next";
+export default function robots():MetadataRoute.Robots{
+ const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\/+$/,"");
+ return {rules:{userAgent:"*",allow:["/","/story/","/writer/","/categories/","/discover"],disallow:["/admin","/profile","/library","/wallet","/notifications","/earnings","/write","/advertise","/auth","/api"]},sitemap:base+"/sitemap.xml"};
+}
