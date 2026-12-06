@@ -6,7 +6,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const slugs=["romance","action-adventure","horror","mystery-suspense","fantasy-supernatural","comedy","drama","science-fiction","african-stories","true-life-stories"];
  const staticRoutes:MetadataRoute.Sitemap=[
   {url:base,changeFrequency:"daily",priority:1},
-  {url:base+"/discover",changeFrequency:"daily",priority:.9},\n  {url:base+"/competitions",changeFrequency:"weekly",priority:.7},
+  {url:base+"/discover",changeFrequency:"daily",priority:.9},
+  {url:base+"/competitions",changeFrequency:"weekly",priority:.7},
   ...["about","contact","privacy","terms"].map(s=>({url:base+"/"+s,changeFrequency:"monthly" as const,priority:.4})),
   ...slugs.map(s=>({url:base+"/categories/"+s,changeFrequency:"weekly" as const,priority:.7})),
   ...legacyStories.map(s=>({url:base+"/story/"+s.slug,changeFrequency:"monthly" as const,priority:.6}))
