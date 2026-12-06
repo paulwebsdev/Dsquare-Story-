@@ -179,3 +179,13 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .creator-achievements span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font-size:.84rem;background:#f2f4f8;color:#667085}
 .creator-achievements .achievement-earned{background:#e8f6ee;color:#176b3a}
 .creator-achievements .achievement-locked{opacity:.72}
+
+.notification-settings{display:grid;gap:16px}
+.notification-settings h2{margin:6px 0;font-size:24px}
+.notification-settings .muted{font-size:13px}
+.notification-preference-list{display:grid;gap:0}
+.notification-preference{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.notification-preference>span{display:grid;gap:3px}
+.notification-preference strong{font-size:14px}
+.notification-preference small{font-size:12px;color:var(--muted)}
+.notification-preference input{width:19px;height:19px;accent-color:var(--leaf)}
