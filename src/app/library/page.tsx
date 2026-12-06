@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {ReadingListsPanel} from "@/components/reading-lists-panel";
 type StoryRelation={id:string;title:string;slug:string}|null;
 type ChapterRelation={chapter_number:number;title:string}|null;
-type ProgressRow={updated_at:string;progress_percent:number;stories:StoryRelation;chapters:ChapterRelation};
+type ProgressRow={story_id:string;updated_at:string;progress_percent:number;stories:StoryRelation;chapters:ChapterRelation};
 type BookmarkRow={created_at:string;stories:StoryRelation};
 type HistoryRow={id:string;last_read_at:string;progress_percent:number;completed_at:string|null;stories:StoryRelation;chapters:ChapterRelation};
 type CompletedStory={story_id:string;title:string;slug:string;cover_image_url:string|null;completed_at:string;chapter_count:number};
@@ -13,11 +13,11 @@ export default async function LibraryPage(){
  const db=await createClient();if(!db)redirect("/login");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const [{data:progress},{data:bookmarks},{data:history},{data:completedData}]=await Promise.all([
-  db.from("reading_progress").select("updated_at,progress_percent,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("updated_at",{ascending:false}),
+  db.from("reading_progress").select("story_id,updated_at,progress_percent,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("updated_at",{ascending:false}),
   db.from("bookmarks").select("created_at,stories(id,title,slug)").eq("user_id",user.id).order("created_at",{ascending:false}),
   db.from("reading_history").select("id,last_read_at,progress_percent,completed_at,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("last_read_at",{ascending:false}).limit(50)
  ]);
- const progressRows=(progress||[]) as unknown as ProgressRow[];
+ const completedRows=(completedData||[]) as CompletedStory[];const completedIds=new Set(completedRows.map(row=>row.story_id));const progressRows=((progress||[]) as unknown as ProgressRow[]).filter(row=>!completedIds.has(row.story_id));
  const bookmarkRows=(bookmarks||[]) as unknown as BookmarkRow[];
  const historyRows=(history||[]) as unknown as HistoryRow[];
  const completedRows=(completedData||[]) as CompletedStory[];
