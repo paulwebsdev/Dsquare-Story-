@@ -3,7 +3,8 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 import {WriterStudio} from "@/components/writer-studio";
-import {ModerationDashboard} from "@/components/moderation-dashboard";\nimport {AdminCompetitionsManager} from "@/components/admin-competitions-manager";
+import {ModerationDashboard} from "@/components/moderation-dashboard";
+import {AdminCompetitionsManager} from "@/components/admin-competitions-manager";
 
 // Supabase rows are dynamically shaped by the selected columns.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
