@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import {AdminControlCenter} from "@/components/admin-control-center";
+import {AdminEmailTest} from "@/components/admin-email-test";
 export const dynamic="force-dynamic";
 export const metadata={title:"Admin dashboard"};
 export default async function AdminPage(){
@@ -11,5 +12,5 @@ export default async function AdminPage(){
  if(!user)redirect("/login");
  const trustedAdminIds = new Set(["f33ec3d0-bf28-4127-b7ec-c5998f329c56"]);
  if(user.app_metadata?.role!=="admin"&&!trustedAdminIds.has(user.id))redirect("/");
- return <div className="container"><div className="page-hero"><span className="eyebrow">DSQUAREWEB CONTROL CENTRE</span><h1>Admin dashboard</h1><p>Manage platform content, members, categories and community safety from one place.</p><p><Link className="button button-outline" href="/admin/advertising">Open advertising management centre →</Link> <Link className="button button-outline" href="/admin/competitions">Manage creator competitions →</Link></p></div><AdminControlCenter/></div>;
+ return <div className="container"><div className="page-hero"><span className="eyebrow">DSQUARE STORIES CONTROL CENTRE</span><h1>Admin dashboard</h1><p>Manage platform content, members, categories and community safety from one place.</p><p><Link className="button button-outline" href="/admin/advertising">Open advertising management centre →</Link> <Link className="button button-outline" href="/admin/competitions">Manage creator competitions →</Link></p></div><AdminEmailTest/><AdminControlCenter/></div>;
 }
