@@ -1,2 +1,23 @@
 import type {MetadataRoute} from "next";
-export default function sitemap():MetadataRoute.Sitemap{const base=process.env.NEXT_PUBLIC_SITE_URL||"https://dsquareweb.name.ng";const slugs=["romance","action-adventure","horror","mystery-suspense","fantasy-supernatural","comedy","drama","science-fiction","african-stories","true-life-stories"];const staticRoutes=[{url:base,changeFrequency:"daily" as const,priority:1},{url:base+"/discover",changeFrequency:"daily" as const,priority:.9},...["about","contact","privacy","terms"].map(s=>({url:base+"/"+s,changeFrequency:"monthly" as const,priority:.4})),...slugs.map(s=>({url:base+"/categories/"+s,changeFrequency:"weekly" as const,priority:.7}))];return staticRoutes;}
+import {createClient} from "@/lib/supabase/server";
+import {legacyStories} from "@/lib/legacy-stories";
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{
+ const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\/+$/,"");
+ const slugs=["romance","action-adventure","horror","mystery-suspense","fantasy-supernatural","comedy","drama","science-fiction","african-stories","true-life-stories"];
+ const staticRoutes:MetadataRoute.Sitemap=[
+  {url:base,changeFrequency:"daily",priority:1},
+  {url:base+"/discover",changeFrequency:"daily",priority:.9},
+  ...["about","contact","privacy","terms"].map(s=>({url:base+"/"+s,changeFrequency:"monthly" as const,priority:.4})),
+  ...slugs.map(s=>({url:base+"/categories/"+s,changeFrequency:"weekly" as const,priority:.7})),
+  ...legacyStories.map(s=>({url:base+"/story/"+s.slug,changeFrequency:"monthly" as const,priority:.6}))
+ ];
+ const db=await createClient();if(!db)return staticRoutes;
+ const [{data:stories},{data:writers}]=await Promise.all([
+  db.from("stories").select("slug,updated_at,published_at").eq("status","published").order("published_at",{ascending:false}).limit(5000),
+  db.from("profiles").select("username,updated_at").eq("is_writer",true).limit(2000)
+ ]);
+ return [...staticRoutes,
+  ...(stories||[]).map(s=>({url:base+"/story/"+s.slug,lastModified:s.updated_at||s.published_at||undefined,changeFrequency:"weekly" as const,priority:.8})),
+  ...(writers||[]).map(w=>({url:base+"/writer/"+w.username,lastModified:w.updated_at||undefined,changeFrequency:"weekly" as const,priority:.6}))
+ ];
+}
