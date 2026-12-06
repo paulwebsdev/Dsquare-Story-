@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
+import {legacyStories} from "@/lib/legacy-stories";
 
 type StoryRow={id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status:string|null;category_id:string|null;author_id:string;published_at:string|null;profiles:{username:string;display_name:string|null;avatar_url:string|null}|{username:string;display_name:string|null;avatar_url:string|null}[]|null};
 const relation=(p:StoryRow["profiles"])=>Array.isArray(p)?p[0]||null:p;
@@ -9,7 +10,7 @@ export async function GET(){
  if(!db)return NextResponse.json({stories:[],reason:"unavailable"});
  const {data:{user}}=await db.auth.getUser();
  if(!user)return NextResponse.json({stories:[],reason:"sign-in"});
- const [progress,bookmarks,likes,follows]=await Promise.all([
+ const [progress,bookmarks,likes,follows,categories]=await Promise.all([
   db.from("reading_progress").select("story_id,progress_percent,stories(category_id)").eq("user_id",user.id).limit(100),
   db.from("bookmarks").select("story_id,stories(category_id)").eq("user_id",user.id).limit(100),
   db.from("story_likes").select("story_id,stories(category_id)").eq("user_id",user.id).limit(100),
@@ -35,5 +36,5 @@ export async function GET(){
  const selected:typeof ranked=[];const authorCounts=new Map<string,number>();
  for(const item of ranked){if(selected.length>=12)break;const count=authorCounts.get(item.author_id)||0;if(count>=2)continue;selected.push(item);authorCounts.set(item.author_id,count+1);}
  if(selected.length<12){for(const item of ranked){if(selected.length>=12)break;if(!selected.some(x=>x.id===item.id))selected.push(item);}}
- return NextResponse.json({stories:selected.map(({profiles,...s})=>s)},{headers:{"Cache-Control":"private, no-store"}});
+ const dynamicStories=selected.map(({profiles,...s})=>s);\n const slugToId=new Map((categories.data||[]).map(category=>[category.slug,category.id]));\n const legacyUsed=new Set(dynamicStories.map(s=>s.slug));\n const legacyRecommendations=legacyStories.filter(s=>!legacyUsed.has(s.slug)).map(s=>{const categoryId=slugToId.get(s.categorySlug)||null;const interest=categoryId?categoryWeights.get(categoryId)||0:0;const ageDays=Math.max(0,(now-new Date(s.publishedAt||now).getTime())/86400000);return {id:"legacy-"+s.slug,title:s.title,slug:s.slug,synopsis:s.synopsis,cover_image_url:s.coverImageUrl||null,completion_status:null,category_id:categoryId,author_id:"dsquare-stories",author:{username:"dsquare-stories",display_name:"DSquare Stories",avatar_url:null},score:interest+1/(1+ageDays/365)};}).sort((a,b)=>b.score-a.score).slice(0,Math.max(0,12-dynamicStories.length));\n return NextResponse.json({stories:[...dynamicStories,...legacyRecommendations]},{headers:{"Cache-Control":"private, no-store"}});
 }
