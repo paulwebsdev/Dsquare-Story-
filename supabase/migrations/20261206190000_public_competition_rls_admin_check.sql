@@ -1,0 +1,1 @@
+grant execute on function private.is_dsquare_admin() to anon,authenticated;
