@@ -189,3 +189,20 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .notification-preference strong{font-size:14px}
 .notification-preference small{font-size:12px;color:var(--muted)}
 .notification-preference input{width:19px;height:19px;accent-color:var(--leaf)}
+
+.reading-list-action{display:grid;gap:9px;margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.reading-list-add,.reading-list-create,.reading-list-create-form{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.reading-list-add label{display:grid;gap:4px;flex:1;min-width:160px;font-size:11px;font-weight:700}
+.reading-list-action input,.reading-list-action select,.reading-list-create-form input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.reading-list-action small{font-size:11px;color:var(--muted)}
+.reading-list-create input{flex:1}
+.reading-list-create-form input{flex:1}
+.reading-list-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.reading-list-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.reading-list-card-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.reading-list-card h3{font-size:18px;margin:0 0 3px}
+.reading-list-card small,.reading-list-card p{font-size:11px;color:var(--muted)}
+.reading-list-card ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.reading-list-card li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-top:8px;border-top:1px solid var(--line)}
+.reading-list-card li a{font-weight:700}
+@media(max-width:560px){.reading-list-add,.reading-list-create{align-items:stretch;flex-direction:column}.reading-list-add .button,.reading-list-create .button{width:100%}}
