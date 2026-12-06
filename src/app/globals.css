@@ -206,3 +206,10 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .reading-list-card li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-top:8px;border-top:1px solid var(--line)}
 .reading-list-card li a{font-weight:700}
 @media(max-width:560px){.reading-list-add,.reading-list-create{align-items:stretch;flex-direction:column}.reading-list-add .button,.reading-list-create .button{width:100%}}
+
+.new-voices-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}
+.new-voice-card{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);min-width:0}
+.new-voice-card>img,.new-voice-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:800}
+.new-voice-card>span:last-child{display:grid;gap:2px;min-width:0}
+.new-voice-card strong{font-size:13px}
+.new-voice-card small{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
