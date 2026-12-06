@@ -8,7 +8,7 @@ export async function GET(request:NextRequest){
  const pattern="%"+q+"%";
  const [titleResult,authorResult,categoryResult]=await Promise.all([
   db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status,author_id,published_at,profiles!stories_author_id_fkey(username,display_name,avatar_url)").eq("status","published").ilike("title",pattern).order("published_at",{ascending:false}).limit(10),
-  db.from("profiles").select("id,username,display_name,avatar_url,bio").or("username.ilike."+pattern+",display_name.ilike."+pattern).limit(6),
+  db.from("profiles").select("id,username,display_name,avatar_url,bio").eq("is_writer",true).or("username.ilike."+pattern+",display_name.ilike."+pattern).limit(6),
   db.from("categories").select("id,name,slug").eq("is_active",true).ilike("name",pattern).limit(6)
  ]);
  const authors=authorResult.data||[]; const authorIds=authors.map(a=>a.id);
