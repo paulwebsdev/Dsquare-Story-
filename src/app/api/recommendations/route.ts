@@ -33,6 +33,7 @@ export async function GET(){
   return {...s,author:relation(s.profiles),score:interest+followBonus+freshness};
  }).sort((a,b)=>b.score-a.score);
  const selected:typeof ranked=[];const authorCounts=new Map<string,number>();
- for(const item of ranked){if(selected.length>=12)break;const count=authorCounts.get(item.author_id)||0;if(count>=2)continue;selected.push(item);authorCounts.set(item.author_id,count+1);}\n if(selected.length<12){for(const item of ranked){if(selected.length>=12)break;if(!selected.some(x=>x.id===item.id))selected.push(item);}}
+ for(const item of ranked){if(selected.length>=12)break;const count=authorCounts.get(item.author_id)||0;if(count>=2)continue;selected.push(item);authorCounts.set(item.author_id,count+1);}
+ if(selected.length<12){for(const item of ranked){if(selected.length>=12)break;if(!selected.some(x=>x.id===item.id))selected.push(item);}}
  return NextResponse.json({stories:selected.map(({profiles,...s})=>s)},{headers:{"Cache-Control":"private, no-store"}});
 }
