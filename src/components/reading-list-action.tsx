@@ -1,0 +1,14 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useState} from "react";
+import {BookmarkPlus,ListPlus} from "lucide-react";
+import {createClient} from "@/lib/supabase/client";
+type ListOption={id:string;name:string};
+export function ReadingListAction({storyId}:{storyId:string}){
+ const [db]=useState(()=>createClient());const [lists,setLists]=useState<ListOption[]>([]);const [selected,setSelected]=useState("");const [name,setName]=useState("");const [user,setUser]=useState(false);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
+ useEffect(()=>{let active=true;(async()=>{const {data:{user:u}}=await db.auth.getUser();if(!active)return;setUser(!!u);if(u){const {data}=await db.from("reading_lists").select("id,name").eq("user_id",u.id).order("created_at",{ascending:false});if(active){const rows=(data||[]) as ListOption[];setLists(rows);setSelected(rows[0]?.id||"");}}})();return()=>{active=false;};},[db]);
+ async function createList(){if(!name.trim())return;const {data:{user:u}}=await db.auth.getUser();if(!u){setNotice("Sign in to create a reading list.");return;}setBusy(true);const {data,error}=await db.from("reading_lists").insert({user_id:u.id,name:name.trim()}).select("id,name").single();if(error)setNotice(error.code==="23505"?"You already have a list with that name.":error.message);else if(data){setLists(v=>[data as ListOption,...v]);setSelected(data.id);setName("");setNotice("Reading list created.");}setBusy(false);}
+ async function add(){if(!selected){setNotice("Create a reading list first.");return;}setBusy(true);const {error}=await db.from("reading_list_items").upsert({list_id:selected,story_id:storyId},{onConflict:"list_id,story_id",ignoreDuplicates:true});setNotice(error?"Could not add this story. Please try again.":"Story added to your reading list.");setBusy(false);}
+ if(!user)return <div className="reading-list-action"><Link href="/login">Sign in</Link> to save this story to a personal reading list.</div>;
+ return <div className="reading-list-action"><div className="reading-list-add"><label><span>Save to list</span><select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choose a list</option>{lists.map(list=><option key={list.id} value={list.id}>{list.name}</option>)}</select></label><button className="button button-outline" type="button" disabled={busy||!selected} onClick={()=>void add()}><BookmarkPlus size={16}/> Add</button></div><div className="reading-list-create"><input value={name} onChange={e=>setName(e.target.value)} maxLength={60} placeholder="Create a new list…"/><button className="button button-outline" type="button" disabled={busy||!name.trim()} onClick={()=>void createList()}><ListPlus size={16}/> Create</button></div>{notice&&<small role="status">{notice}</small>}</div>;
+}
