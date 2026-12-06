@@ -21,7 +21,7 @@ export async function GET(){
  for(const row of bookmarks.data||[])addCategory(row,3);
  for(const row of likes.data||[])addCategory(row,2);
  const followed=new Set((follows.data||[]).map(row=>row.following_id));
- const seen=new Set([...(progress.data||[]).map(x=>x.story_id),...(bookmarks.data||[]).map(x=>x.story_id)]);
+ const seen=new Set([...(progress.data||[]).map(x=>x.story_id),...(bookmarks.data||[]).map(x=>x.story_id),...(likes.data||[]).map(x=>x.story_id)]);
  const {data:rows}=await db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status,category_id,author_id,published_at,profiles!stories_author_id_fkey(username,display_name,avatar_url)").eq("status","published").neq("author_id",user.id).order("published_at",{ascending:false}).limit(100);
  const candidates=((rows||[]) as unknown as StoryRow[]).filter(s=>!seen.has(s.id));
  const now=Date.now();
