@@ -46,7 +46,7 @@ create index if not exists creator_withdrawal_audit_request_idx on public.creato
 alter table public.creator_earnings add column if not exists settlement_reference text;
 create unique index if not exists creator_earnings_idempotency_key_uidx on public.creator_earnings(idempotency_key);
 create unique index if not exists creator_earnings_admin_reference_uidx on public.creator_earnings(reference_type,reference_id) where reference_type='admin_reconciled' and reference_id is not null;
-create unique index if not exists creator_earnings_settlement_reference_uidx on public.creator_earnings(settlement_reference) where settlement_reference is not null;
+create unique index if not exists creator_earnings_coin_reward_reference_uidx on public.creator_earnings(reference_type,reference_id) where reference_type='coin_reward';
 
 insert into public.platform_settings(key,value,description)
 values ('withdrawals_enabled','false'::jsonb,'Whether creator cash withdrawal requests are enabled'),
