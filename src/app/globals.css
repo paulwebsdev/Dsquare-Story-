@@ -280,3 +280,5 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .activity-feed-copy p{margin:0;color:var(--muted,#667085);line-height:1.55}
 .activity-feed-copy small{color:var(--muted,#667085)}
 @media(max-width:560px){.activity-feed-item{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px}.activity-feed-media{width:76px}.activity-feed-copy h2{font-size:1rem}.activity-feed-copy p{font-size:.9rem}}
+
+.recommendation-reason{display:inline-flex;align-self:flex-start;width:max-content;max-width:100%;margin-top:5px;padding:5px 9px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:var(--muted,#667085);font-size:11px;font-weight:600;line-height:1.35}
