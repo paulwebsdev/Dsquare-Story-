@@ -4,6 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {AdPlacement} from "@/components/ad-placement";
 import {legacyStories} from "@/lib/legacy-stories";
 import {ForYouFeed} from "@/components/for-you-feed";
+import {ContinueReading} from "@/components/continue-reading";
 const categories=[["Romance","romance","♡"],["African Stories","african-stories","✦"],["Fantasy","fantasy-supernatural","✧"],["Mystery","mystery-suspense","⌕"],["Action","action-adventure","➜"],["Drama","drama","◈"],["Horror","horror","☾"],["Comedy","comedy","☺"]];
 type Story={id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status?:string;profiles?:{display_name?:string|null}|{display_name?:string|null}[]|null};
 export default async function HomePage(){
@@ -12,6 +13,7 @@ export default async function HomePage(){
  const lead=stories[0];const rest=stories.slice(1);
  return <div className="app-home">
   <section className="welcome-strip"><div><span className="eyebrow"><Sparkles size={13}/> YOUR NEXT CHAPTER STARTS HERE</span><h1>Stories worth <em>staying for.</em></h1><p>Find your next favourite world, one chapter at a time.</p><div className="welcome-actions"><Link href="/discover" className="button button-dark"><Compass size={16}/> Explore stories</Link><Link href="/write" className="welcome-write"><PenLine size={16}/> Write a story</Link></div></div><div className="welcome-art"><div className="welcome-art-glow"/><BookOpen size={76} strokeWidth={1}/><span>READ · IMAGINE · BELONG</span></div></section>
+  <ContinueReading/>
   <ForYouFeed/>
   <section className="app-section"><div className="app-section-heading"><div><span className="eyebrow">PICK YOUR MOOD</span><h2>Explore categories</h2></div><Link href="/discover">See all <ArrowRight size={15}/></Link></div><div className="category-rail">{categories.map(c=><Link href={"/categories/"+c[1]} className="category-chip" key={c[1]}><span>{c[2]}</span>{c[0]}</Link>)}</div></section>
   {lead&&<section className="app-section"><div className="app-section-heading"><div><span className="eyebrow"><Flame size={13}/> EDITOR'S PICK</span><h2>Featured for you</h2></div></div><Link href={"/story/"+lead.slug} className="featured-story"><div className="featured-art">{lead.cover_image_url?<img src={lead.cover_image_url} alt={lead.title}/>:<div className="cover-placeholder"><BookOpen size={52}/><span>DSQUARE STORIES</span></div>}<span className="featured-badge">FEATURED STORY</span></div><div className="featured-copy"><span className={"story-status-badge status-"+(lead.completion_status||"ongoing")}>{lead.completion_status==="completed"?"Completed":lead.completion_status==="hiatus"?"On hiatus":"Ongoing"}</span><span className="eyebrow">A STORY TO GET LOST IN</span><h3>{lead.title}</h3><p>{lead.synopsis||"Open this story and discover where the journey leads."}</p><span className="featured-cta">Start reading <ArrowRight size={16}/></span></div></Link></section>}
