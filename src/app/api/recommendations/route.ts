@@ -31,6 +31,6 @@ export async function GET(){
   const followBonus=followed.has(s.author_id)?7:0;
   const freshness=5/(1+ageDays/5);
   return {...s,author:relation(s.profiles),score:interest+followBonus+freshness};
- }).sort((a,b)=>b.score-a.score).slice(0,12);
- return NextResponse.json({stories:ranked.map(({profiles,...s})=>s)},{headers:{"Cache-Control":"private, no-store"}});
+ }).sort((a,b)=>b.score-a.score);\n const selected:typeof ranked=[];const authorCounts=new Map<string,number>();\n for(const item of ranked){if(selected.length>=12)break;const count=authorCounts.get(item.author_id)||0;if(count>=2)continue;selected.push(item);authorCounts.set(item.author_id,count+1);}\n if(selected.length<12){for(const item of ranked){if(selected.length>=12)break;if(!selected.some(x=>x.id===item.id))selected.push(item);}}
+ return NextResponse.json({stories:selected.map(({profiles,...s})=>s)},{headers:{"Cache-Control":"private, no-store"}});
 }
