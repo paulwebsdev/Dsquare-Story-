@@ -165,3 +165,12 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .for-you-section .app-section-heading p{margin:6px 0 0;color:var(--muted,#777);font-size:.92rem}
 .for-you-empty{padding:22px 24px;border:1px solid var(--border,#e7e7e7);border-radius:16px;color:var(--muted,#777);background:var(--surface,#fff)}
 .for-you-empty a{color:var(--accent,#2563eb);font-weight:700}
+
+/* Reader appearance presets */
+.reader-theme-paper{background:#fff;color:#262626}
+.reader-theme-sepia{background:#f3ead8;color:#493b2a;border-color:#e2d4bc}
+.reader-theme-sepia .reader-prose{color:#493b2a}
+.reader-theme-night{background:#17191e;color:#e7e7e7;border-color:#30343d}
+.reader-theme-night .reader-prose{color:#e7e7e7}
+.reader-theme-night .reader-tools,.reader-theme-night .reader-tools button{color:#e7e7e7}
+.reader-theme-sepia .reader-tools,.reader-theme-sepia .reader-tools button{color:#493b2a}
