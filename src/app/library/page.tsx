@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+import {ReadingListsPanel} from "@/components/reading-lists-panel";
 type StoryRelation={id:string;title:string;slug:string}|null;
 type ChapterRelation={chapter_number:number;title:string}|null;
 type ProgressRow={updated_at:string;progress_percent:number;stories:StoryRelation;chapters:ChapterRelation};
@@ -23,7 +24,7 @@ export default async function LibraryPage(){
   <section className="app-section"><div className="app-section-heading"><h2>Continue reading</h2></div>
    {progressRows.length?<div className="library-list">{progressRows.map((row)=><Link key={row.stories?.id||row.updated_at} href={row.stories?.slug&&row.chapters?.chapter_number?`/story/${row.stories.slug}/chapter/${row.chapters.chapter_number}`:"/discover"}><strong>{row.stories?.title||"Story"}</strong><span>{row.chapters?.title||"Continue reading"} · {Math.round(Math.min(100,Math.max(0,Number(row.progress_percent)||0)))}% read →</span><span className="library-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100,Math.max(0,Number(row.progress_percent)||0)))}><span style={{width:`${Math.min(100,Math.max(0,Number(row.progress_percent)||0))}%`}}/></span></Link>)}</div>:<div className="empty-state"><p>Your reading progress will appear here when you start a chapter.</p><Link href="/discover" className="button button-dark">Discover stories</Link></div>}
   </section>
-  <section className="app-section"><div className="app-section-heading"><h2>Reading history</h2><span className="muted">Latest 50 chapters</span></div>
+  <ReadingListsPanel/>\n  <section className="app-section"><div className="app-section-heading"><h2>Reading history</h2><span className="muted">Latest 50 chapters</span></div>
    {historyRows.length?<div className="library-list">{historyRows.map(row=><Link key={row.id} href={row.stories?.slug&&row.chapters?.chapter_number?"/story/"+row.stories.slug+"/chapter/"+row.chapters.chapter_number:"/discover"}><strong>{row.stories?.title||"Story"} · {row.chapters?.title||"Chapter"}</strong><span>{row.completed_at?"Completed":Math.round(Math.min(100,Math.max(0,Number(row.progress_percent)||0)))+"% read"} · {new Date(row.last_read_at).toLocaleDateString()} →</span></Link>)}</div>:<div className="empty-state"><p>Chapters you read will appear here, including completed chapters.</p></div>}
   </section>
   <section className="app-section"><div className="app-section-heading"><h2>Saved stories</h2></div>
