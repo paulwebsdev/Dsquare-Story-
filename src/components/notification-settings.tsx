@@ -10,7 +10,8 @@ const options:{key:keyof Preferences;title:string;description:string}[]=[
  {key:"reply_notifications",title:"Comment replies",description:"When someone replies to your comment."},
  {key:"new_story_notifications",title:"New stories from followed writers",description:"When a writer you follow publishes a new story."},
  {key:"new_chapter_notifications",title:"New chapters from followed writers",description:"When a writer you follow publishes a new chapter."},
- {key:"creator_level_notifications",title:"Creator level achievements",description:"When you unlock a new creator level and its opportunities."},\n {key:"writer_announcement_notifications",title:"Writer announcements",description:"When a writer you follow posts an announcement."}
+ {key:"creator_level_notifications",title:"Creator level achievements",description:"When you unlock a new creator level and its opportunities."},
+ {key:"writer_announcement_notifications",title:"Writer announcements",description:"When a writer you follow posts an announcement."}
 ];
 export function NotificationSettings(){
  const [db]=useState(()=>createClient());const [prefs,setPrefs]=useState<Preferences>(defaults);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
