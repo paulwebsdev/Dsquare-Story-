@@ -4,7 +4,7 @@ const clean=(value:string)=>value.replace(/[,%()_*]/g," ").replace(/\s+/g," ").t
 export async function GET(request:NextRequest){
  const q=clean(request.nextUrl.searchParams.get("q")||"");
  if(q.length<2)return NextResponse.json({stories:[],authors:[],categories:[],tags:[]});
- const db=await createClient(); if(!db)return NextResponse.json({stories:[],authors:[],categories:[]});
+ const db=await createClient(); if(!db)return NextResponse.json({stories:[],authors:[],categories:[],tags:[]});
  const pattern="%"+q+"%";
  const [titleResult,authorResult,categoryResult,tagResult]=await Promise.all([
   db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status,author_id,published_at,profiles!stories_author_id_fkey(username,display_name,avatar_url)").eq("status","published").ilike("title",pattern).order("published_at",{ascending:false}).limit(10),
