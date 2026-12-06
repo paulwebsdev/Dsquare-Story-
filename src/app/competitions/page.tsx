@@ -1,0 +1,9 @@
+import Link from "next/link";
+import {createClient} from "@/lib/supabase/server";
+export const dynamic="force-dynamic";
+export const metadata={title:"Creator competitions"};
+export default async function CompetitionsPage(){
+ const db=await createClient();const {data}=db?await db.from("creator_competitions").select("id,title,slug,description,prize_description,starts_at,ends_at,status,min_creator_level").neq("status","draft").order("starts_at",{ascending:false}):{data:[]};
+ const rows=data||[];
+ return <div className="app-page competitions-page"><section className="library-welcome"><span className="eyebrow">WRITE · SHARE · CELEBRATE</span><h1>Creator competitions</h1><p>Take part in community writing challenges and discover stories from creators across DSquare Stories.</p></section>{rows.length?<section className="app-section"><div className="competition-list">{rows.map(c=><article className="competition-card" key={c.id}><div><span className={"story-status-badge competition-status-"+c.status}>{c.status.toUpperCase()}</span><h2><Link href={"/competitions/"+c.slug}>{c.title}</Link></h2><p>{c.description}</p>{c.prize_description&&<strong>Prize: {c.prize_description}</strong>}<small>Entry level: {["","New Writer","Rising Writer","Established Writer","Featured Creator","Elite Creator"][c.min_creator_level]||"Established Writer"} · {new Date(c.starts_at).toLocaleDateString()} – {new Date(c.ends_at).toLocaleDateString()}</small></div><Link className="button button-outline" href={"/competitions/"+c.slug}>View competition →</Link></article>)}</div></section>:<div className="empty-state"><h2>No competitions announced yet</h2><p>New writing competitions will appear here when the DSquare Stories team opens them.</p><Link className="button button-dark" href="/discover">Explore stories</Link></div>}</div>;
+}
