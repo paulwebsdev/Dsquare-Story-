@@ -13,12 +13,17 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   ...legacyStories.map(s=>({url:base+"/story/"+s.slug,changeFrequency:"monthly" as const,priority:.6}))
  ];
  const db=await createClient();if(!db)return staticRoutes;
- const [{data:stories},{data:writers}]=await Promise.all([
-  db.from("stories").select("slug,updated_at,published_at").eq("status","published").order("published_at",{ascending:false}).limit(5000),
-  db.from("profiles").select("username,updated_at").eq("is_writer",true).limit(2000)
+ const [{data:stories},{data:writers},{data:chapters}]=await Promise.all([
+  db.from("stories").select("id,slug,updated_at,published_at").eq("status","published").order("published_at",{ascending:false}).limit(5000),
+  db.from("profiles").select("username,updated_at").eq("is_writer",true).limit(2000),
+  db.from("chapters").select("story_id,chapter_number,updated_at").eq("is_published",true).limit(10000)
  ]);
+ const storyRows=stories||[];const chapterStoryIds=[...new Set((chapters||[]).map(c=>c.story_id))];
+ const {data:chapterStories}=chapterStoryIds.length?await db.from("stories").select("id,slug").eq("status","published").in("id",chapterStoryIds):{data:[]};
+ const slugById=new Map((chapterStories||[]).map(s=>[s.id,s.slug]));
  return [...staticRoutes,
-  ...(stories||[]).map(s=>({url:base+"/story/"+s.slug,lastModified:s.updated_at||s.published_at||undefined,changeFrequency:"weekly" as const,priority:.8})),
-  ...(writers||[]).map(w=>({url:base+"/writer/"+w.username,lastModified:w.updated_at||undefined,changeFrequency:"weekly" as const,priority:.6}))
+  ...storyRows.map(s=>({url:base+"/story/"+s.slug,lastModified:s.updated_at||s.published_at||undefined,changeFrequency:"weekly" as const,priority:.8})),
+  ...(writers||[]).map(w=>({url:base+"/writer/"+w.username,lastModified:w.updated_at||undefined,changeFrequency:"weekly" as const,priority:.6})),
+  ...(chapters||[]).flatMap(ch=>{const slug=slugById.get(ch.story_id);return slug?[{url:base+"/story/"+slug+"/chapter/"+ch.chapter_number,lastModified:ch.updated_at||undefined,changeFrequency:"monthly" as const,priority:.6}]:[];})
  ];
 }
