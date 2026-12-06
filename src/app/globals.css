@@ -284,3 +284,24 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .recommendation-reason{display:inline-flex;align-self:flex-start;width:max-content;max-width:100%;margin-top:5px;padding:5px 9px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:var(--muted,#667085);font-size:11px;font-weight:600;line-height:1.35}
 
 .reading-list-card-head .text-link{display:inline-flex;margin:8px 12px 0 0;font-size:12px}.reading-list-card-head a.text-link{color:var(--leaf)}.reading-list-card-head button.text-link{border:0;background:transparent;padding:0;cursor:pointer}
+
+
+/* Writer Studio: guided, mobile-first story and chapter workspace */
+.writer-page-hero{padding-bottom:20px}.writer-page-hero>p{max-width:760px}
+.writer-workflow-steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.writer-workflow-steps span{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12px;font-weight:700;color:var(--muted)}
+.writer-workflow-steps b{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--leaf)}
+.writer-create-panel,.writer-library-panel{align-self:start}.writer-create-panel h2,.writer-library-panel h2{margin:7px 0 8px}
+.writer-help{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 15px;max-width:680px}
+.writer-field-tip{font-size:11px!important;font-weight:450!important;line-height:1.5;color:var(--muted)}
+.stack-form label>small:not(.writer-field-tip){font-size:11px;color:var(--muted);font-weight:600}
+.writer-stories{gap:10px}.writer-story{padding:15px;gap:7px;border-radius:13px;transition:border-color .18s,background .18s}.writer-story strong{font-size:15px}
+.writer-story-description{font-size:12px;line-height:1.55;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.writer-story-count{font-size:11px;font-weight:750;color:var(--leaf)}
+.writer-empty-library{padding:28px 18px;border:1px dashed var(--line);border-radius:13px;background:var(--bg)}.writer-empty-library p{font-size:13px;color:var(--muted);margin-bottom:0}
+.writer-chapter-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px 0}
+.writer-chapter-heading h3{font:750 25px Inter,system-ui,sans-serif;margin:5px 0}
+.chapter-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:99px;background:var(--soft);color:var(--leaf);font:700 13px Inter,system-ui,sans-serif;vertical-align:middle}
+.writer-chapter-stat{padding:8px 11px;border-radius:9px;background:var(--soft);color:var(--leaf);font-size:11px;font-weight:800;white-space:nowrap}
+.chapter-form{padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}.chapter-form textarea{min-height:280px;font:16px/1.8 Georgia,serif}.writer-edit-form textarea{line-height:1.65}
+@media(max-width:650px){.writer-workflow-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.writer-workflow-steps span{font-size:10px;padding:7px 9px}.writer-chapter-heading{display:block}.writer-chapter-stat{display:inline-flex;margin:8px 0}.chapter-form{padding:15px}.chapter-form textarea{min-height:240px}}
