@@ -7,8 +7,8 @@ import {legacyStories} from "@/lib/legacy-stories";
 type Story={id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status?:string;profiles?:{username?:string;display_name?:string;avatar_url?:string|null}|{username?:string;display_name?:string;avatar_url?:string|null}[]|null};
 type Author={id:string;username:string;display_name:string|null;avatar_url:string|null;bio:string|null};
 type Category={id:string;name:string;slug:string};
-type Tag={id:string;name:string;slug:string};
-type Results={stories:Story[];authors:Author[];categories:Category[];tags:Tag[]};
+type StoryTag={id:string;name:string;slug:string};
+type Results={stories:Story[];authors:Author[];categories:Category[];tags:StoryTag[]};
 const profileName=(p:Story["profiles"])=>Array.isArray(p)?p[0]?.display_name||p[0]?.username:p?.display_name||p?.username;
 export function SearchExperience({initialQuery=""}:{initialQuery?:string}){
  const [query,setQuery]=useState(initialQuery);const [results,setResults]=useState<Results>({stories:[],authors:[],categories:[],tags:[]});const [loading,setLoading]=useState(false);const [focused,setFocused]=useState(false);const [history,setHistory]=useState<string[]>([]);const router=useRouter();const inputRef=useRef<HTMLInputElement>(null);
