@@ -15,12 +15,12 @@ export default async function LibraryPage(){
  const [{data:progress},{data:bookmarks},{data:history},{data:completedData}]=await Promise.all([
   db.from("reading_progress").select("story_id,updated_at,progress_percent,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("updated_at",{ascending:false}),
   db.from("bookmarks").select("created_at,stories(id,title,slug)").eq("user_id",user.id).order("created_at",{ascending:false}),
-  db.from("reading_history").select("id,last_read_at,progress_percent,completed_at,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("last_read_at",{ascending:false}).limit(50)
+  db.from("reading_history").select("id,last_read_at,progress_percent,completed_at,stories(id,title,slug),chapters(chapter_number,title)").eq("user_id",user.id).order("last_read_at",{ascending:false}).limit(50),
+  db.rpc("get_reader_completed_stories",{p_limit:50})
  ]);
  const completedRows=(completedData||[]) as CompletedStory[];const completedIds=new Set(completedRows.map(row=>row.story_id));const progressRows=((progress||[]) as unknown as ProgressRow[]).filter(row=>!completedIds.has(row.story_id));
  const bookmarkRows=(bookmarks||[]) as unknown as BookmarkRow[];
  const historyRows=(history||[]) as unknown as HistoryRow[];
- const completedRows=(completedData||[]) as CompletedStory[];
  return <div className="app-page library-page">
   <section className="library-welcome"><span className="eyebrow">YOUR PERSONAL SHELF</span><h1>My Library</h1><p>Pick up where you left off or return to a story you saved.</p></section>
   <section className="app-section"><div className="app-section-heading"><h2>Continue reading</h2></div>
