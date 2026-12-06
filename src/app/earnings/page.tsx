@@ -15,9 +15,11 @@ export default async function EarningsPage(){
  const [{data:earningData},{data:rewardData},{data:walletData},{data:cashSummaryData}]=await Promise.all([
   db.from("creator_earnings").select("id,source_type,gross_amount_minor,platform_fee_minor,net_amount_minor,currency,status,created_at").eq("creator_id",user.id).order("created_at",{ascending:false}).limit(100),
   db.rpc("get_creator_reward_history",{p_limit:100}),
-  db.from("dcoin_wallets").select("balance,lifetime_earned,lifetime_spent").eq("user_id",user.id).maybeSingle(),\n  db.rpc("get_creator_withdrawal_summary")
+  db.from("dcoin_wallets").select("balance,lifetime_earned,lifetime_spent").eq("user_id",user.id).maybeSingle(),
+  db.rpc("get_creator_withdrawal_summary")
  ]);
- const rows=(earningData||[]) as Earning[];const rewardRows=(rewardData||[]) as Reward[];const wallet=(walletData||{balance:0,lifetime_earned:0,lifetime_spent:0}) as Wallet;\n const cashSummary=(cashSummaryData||{available_minor:0,reserved_minor:0,paid_minor:0}) as {available_minor:number;reserved_minor:number;paid_minor:number};
+ const rows=(earningData||[]) as Earning[];const rewardRows=(rewardData||[]) as Reward[];const wallet=(walletData||{balance:0,lifetime_earned:0,lifetime_spent:0}) as Wallet;
+ const cashSummary=(cashSummaryData||{available_minor:0,reserved_minor:0,paid_minor:0}) as {available_minor:number;reserved_minor:number;paid_minor:number};
  const totals=new Map<string,{pending:number;available:number;paid:number;on_hold:number}>();
  for(const row of rows){const key=row.currency||"NGN";const item=totals.get(key)||{pending:0,available:0,paid:0,on_hold:0};if(row.status in item)item[row.status as keyof typeof item]+=Number(row.net_amount_minor||0);totals.set(key,item);}
  return <div className="app-page money-page">
