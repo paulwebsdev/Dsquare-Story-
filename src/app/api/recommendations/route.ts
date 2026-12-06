@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {legacyStories} from "@/lib/legacy-stories";
 
-type Profile={username:string;display_name:string|null;avatar_url:string|null};
+type Profile={username:string;display_name:string|null;avatar_url:string|null;created_at?:string|null};
 type StoryRow={id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status:string|null;category_id:string|null;author_id:string;published_at:string|null;profiles:Profile|Profile[]|null};
 const relation=(p:StoryRow["profiles"])=>Array.isArray(p)?p[0]||null:p;
 
@@ -34,14 +34,23 @@ export async function GET(){
  const interestStoryIds=[...seen].slice(0,250);
  const [interestTags,candidateResult,trendingResult]=await Promise.all([
   interestStoryIds.length?db.from("story_tags").select("tag_id,story_id").in("story_id",interestStoryIds):Promise.resolve({data:[] as {tag_id:string;story_id:string}[]}),
-  db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status,category_id,author_id,published_at,profiles!stories_author_id_fkey(username,display_name,avatar_url)").eq("status","published").neq("author_id",user.id).order("published_at",{ascending:false}).limit(180),
+  db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status,category_id,author_id,published_at,profiles!stories_author_id_fkey(username,display_name,avatar_url,created_at)").eq("status","published").neq("author_id",user.id).order("published_at",{ascending:false}).limit(180),
   db.rpc("get_trending_stories",{p_limit:24})
  ]);
  const tagWeights=new Map<string,number>();
  for(const row of interestTags.data||[])tagWeights.set(row.tag_id,(tagWeights.get(row.tag_id)||0)+1.5);
  const candidates=((candidateResult.data||[]) as unknown as StoryRow[]).filter(story=>!seen.has(story.id));
  const candidateIds=candidates.map(story=>story.id);
- const candidateTags=candidateIds.length?await db.from("story_tags").select("story_id,tag_id").in("story_id",candidateIds):{data:[] as {story_id:string;tag_id:string}[]};
+ const candidateAuthors=[...new Set(candidates.map(story=>story.author_id))];
+ const [candidateTags,authorStoryRows,authorFollowRows]=await Promise.all([
+  candidateIds.length?db.from("story_tags").select("story_id,tag_id").in("story_id",candidateIds):Promise.resolve({data:[] as {story_id:string;tag_id:string}[]}),
+  candidateAuthors.length?db.from("stories").select("author_id").eq("status","published").in("author_id",candidateAuthors).limit(5000):Promise.resolve({data:[] as {author_id:string}[]}),
+  candidateAuthors.length?db.from("follows").select("following_id").in("following_id",candidateAuthors).limit(10000):Promise.resolve({data:[] as {following_id:string}[]})
+ ]);
+ const authorStoryCounts=new Map<string,number>();
+ for(const row of authorStoryRows.data||[])authorStoryCounts.set(row.author_id,(authorStoryCounts.get(row.author_id)||0)+1);
+ const authorFollowerCounts=new Map<string,number>();
+ for(const row of authorFollowRows.data||[])authorFollowerCounts.set(row.following_id,(authorFollowerCounts.get(row.following_id)||0)+1);
  const storyTagWeights=new Map<string,number>();
  for(const row of candidateTags.data||[])storyTagWeights.set(row.story_id,(storyTagWeights.get(row.story_id)||0)+(tagWeights.get(row.tag_id)||0));
  const trendScores=new Map<string,number>();
@@ -53,10 +62,15 @@ export async function GET(){
   const categoryScore=story.category_id?categoryWeights.get(story.category_id)||0:0;
   const tagScore=storyTagWeights.get(story.id)||0;
   const followScore=followed.has(story.author_id)?8:0;
+  const authorStoryCount=authorStoryCounts.get(story.author_id)||0;
+  const authorFollowerCount=authorFollowerCounts.get(story.author_id)||0;
+  // Small discovery boosts give newer writers a fair chance without replacing reader-interest signals.
+  const newWriterScore=authorStoryCount<=3?4:0;
+  const risingWriterScore=authorFollowerCount>=10&&authorFollowerCount<1000?2:0;
   const freshness=6/(1+ageDays/5);
   const communityScore=((trendScores.get(story.id)||0)/maxTrend)*5;
-  const score=categoryScore+tagScore+followScore+freshness+communityScore;
-  const reason=followScore>0?"Because you follow this writer":tagScore>0||categoryScore>0?"Based on stories you enjoy":communityScore>=2?"Readers are enjoying this story":"A fresh discovery";
+  const score=categoryScore+tagScore+followScore+newWriterScore+risingWriterScore+freshness+communityScore;
+  const reason=followScore>0?"Because you follow this writer":tagScore>0||categoryScore>0?"Based on stories you enjoy":newWriterScore>0?"Discover an emerging writer":risingWriterScore>0?"A writer gaining community interest":communityScore>=2?"Readers are enjoying this story":"A fresh discovery";
   return {...story,author:relation(story.profiles),score,recommendation_reason:reason};
  }).sort((a,b)=>b.score-a.score||new Date(b.published_at||0).getTime()-new Date(a.published_at||0).getTime());
 
