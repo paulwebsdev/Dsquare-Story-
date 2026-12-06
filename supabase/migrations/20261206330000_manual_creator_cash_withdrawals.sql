@@ -18,6 +18,7 @@ create table if not exists public.creator_withdrawal_requests (
 );
 create index if not exists creator_withdrawals_creator_created_idx on public.creator_withdrawal_requests(creator_id,requested_at desc);
 create index if not exists creator_withdrawals_status_created_idx on public.creator_withdrawal_requests(status,requested_at desc);
+create unique index if not exists creator_withdrawal_payment_reference_uidx on public.creator_withdrawal_requests(payment_reference) where payment_reference is not null;
 alter table public.creator_withdrawal_requests enable row level security;
 drop policy if exists "Creators read own withdrawal requests" on public.creator_withdrawal_requests;
 create policy "Creators read own withdrawal requests" on public.creator_withdrawal_requests for select to authenticated using(creator_id=(select auth.uid()) or private.is_dsquare_admin());
