@@ -42,6 +42,19 @@ export async function POST(request:NextRequest){
   }
   if(type!=="charge.success")return NextResponse.json({received:true});
   const reference=data.reference;if(!reference)return NextResponse.json({error:"Missing transaction reference."},{status:400});
+  if(data.metadata?.product_type==="competition_entry"||String(reference).startsWith("DSQCOMP")){
+   const secret=process.env.PAYSTACK_MODE==="test"?process.env.PAYSTACK_TEST_SECRET_KEY:process.env.PAYSTACK_SECRET_KEY;
+   if(!secret)throw new Error("Paystack is not configured.");
+   const verify=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(String(reference)),{headers:{Authorization:"Bearer "+secret,Accept:"application/json"},cache:"no-store"});
+   const verified=await verify.json().catch(()=>null) as {status?:boolean;message?:string;data?:{status?:string;reference?:string;amount?:number;currency?:string;domain?:string}}|null;
+   if(!verify.ok||!verified?.status||!verified.data||verified.data.status!=="success"||verified.data.reference!==reference)throw new Error(verified?.message||"Paystack could not verify the competition payment.");
+   const expectedDomain=process.env.PAYSTACK_MODE==="test"?"test":"live";
+   if(verified.data.domain!==expectedDomain)throw new Error("Competition payment mode mismatch.");
+   const admin=createAdsAdminClient();
+   const {data:fulfilled,error}=await admin.rpc("fulfill_competition_entry_payment",{p_reference:String(reference),p_amount_minor:Number(verified.data.amount),p_currency:String(verified.data.currency),p_provider_payload:data});
+   if(error)throw new Error(error.message);
+   return NextResponse.json({received:true,processed:true,product:"competition_entry",result:fulfilled});
+  }
   if(data.metadata?.product_type==="advertising"||String(reference).startsWith("DSQAD")){await verifyAndActivateAdPayment(reference);return NextResponse.json({received:true,processed:true,product:"advertising"});}
   await verifyAndCreditPaystackPurchase(reference);
   return NextResponse.json({received:true,processed:true});
