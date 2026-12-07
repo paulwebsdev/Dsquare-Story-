@@ -2,6 +2,8 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
+// Supabase's ungenerated table typings currently expose advertiser rows as dynamic records.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row=Record<string,any>;
 export function AdvertiserPortal(){
  const [db]=useState(()=>createClient());const [user,setUser]=useState<Row|null>(null);const [account,setAccount]=useState<Row|null>(null);const [packages,setPackages]=useState<Row[]>([]);const [campaigns,setCampaigns]=useState<Row[]>([]);const [invoices,setInvoices]=useState<Row[]>([]);const [payments,setPayments]=useState<Row[]>([]);const [refunds,setRefunds]=useState<Row[]>([]);const [disputes,setDisputes]=useState<Row[]>([]);const [editingId,setEditingId]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [form,setForm]=useState({business_name:"",contact_name:"",contact_email:"",contact_phone:"",website_url:"",description:""});const [ad,setAd]=useState({name:"",description:"",package_id:"",image_url:"",destination_url:"",starts_at:"",ends_at:""});
