@@ -57,13 +57,13 @@ begin
   insert into public.dcoin_wallets(user_id) values(r.referrer_id),(r.referred_user_id) on conflict(user_id) do nothing;
   update public.dcoin_wallets set balance=balance+r.referrer_reward,lifetime_earned=lifetime_earned+r.referrer_reward,updated_at=now() where user_id=r.referrer_id returning balance into v_balance;
   insert into public.dcoin_transactions(user_id,amount,balance_after,transaction_type,description,reference_type,reference_id,idempotency_key)
-  values(r.referrer_id,r.referrer_reward,v_balance,'referral_reward','Active reader referral reward','referral',r.id::text,'referral-referrer:'||r.id::text) on conflict(idempotency_key) do nothing;
+  values(r.referrer_id,r.referrer_reward,v_balance,'reward','Active reader referral reward','referral',r.id::text,'referral-referrer:'||r.id::text) on conflict(idempotency_key) do nothing;
   update public.dcoin_wallets set balance=balance+r.referred_reward,lifetime_earned=lifetime_earned+r.referred_reward,updated_at=now() where user_id=r.referred_user_id returning balance into v_balance;
   insert into public.dcoin_transactions(user_id,amount,balance_after,transaction_type,description,reference_type,reference_id,idempotency_key)
-  values(r.referred_user_id,r.referred_reward,v_balance,'referral_bonus','Welcome active reader bonus','referral',r.id::text,'referral-reader:'||r.id::text) on conflict(idempotency_key) do nothing;
+  values(r.referred_user_id,r.referred_reward,v_balance,'reward','Welcome active reader bonus','referral',r.id::text,'referral-reader:'||r.id::text) on conflict(idempotency_key) do nothing;
   insert into public.notifications(recipient_id,type,message,is_read)
-  values(r.referrer_id,'referral_reward','Your invited reader completed the DSquare Stories referral challenge. 30 D-Coins have been added to your wallet.',false),
-        (r.referred_user_id,'referral_reward','You completed the referral challenge. 20 D-Coins have been added to your wallet.',false);
+  values(r.referrer_id,'reward','Your invited reader completed the DSquare Stories referral challenge. 30 D-Coins have been added to your wallet.',false),
+        (r.referred_user_id,'reward','You completed the referral challenge. 20 D-Coins have been added to your wallet.',false);
  end if;
 end $$;
 revoke all on function private.evaluate_referral(uuid) from public,anon,authenticated;
