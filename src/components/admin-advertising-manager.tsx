@@ -1,6 +1,9 @@
 "use client";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
+// Supabase's ungenerated table typings currently expose these admin dashboard rows as dynamic records.
+// Keep the escape hatch local to this view until generated database types are added.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row=Record<string,any>;
 export function AdminAdvertisingManager(){
  const [db]=useState(()=>createClient());const [accounts,setAccounts]=useState<Row[]>([]);const [campaigns,setCampaigns]=useState<Row[]>([]);const [packages,setPackages]=useState<Row[]>([]);const [payments,setPayments]=useState<Row[]>([]);const [invoices,setInvoices]=useState<Row[]>([]);const [refunds,setRefunds]=useState<Row[]>([]);const [disputes,setDisputes]=useState<Row[]>([]);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [draft,setDraft]=useState({name:"",description:"",days:"7",price:"5000",placement:"homepage",featured:false});
@@ -8,6 +11,8 @@ export function AdminAdvertisingManager(){
  useEffect(()=>{void load();},[]);
  async function adminAction(kind:"account"|"campaign",id:string,status:string,reason?:string){setBusy(true);const r=await fetch("/api/admin/ads/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,id,status,reason})});const d=await r.json().catch(()=>({}));setNotice(d.error||(d.email_sent?"Action saved and advertiser email sent.":"Action saved. In-app notification is available; email is not configured or could not be sent."));setBusy(false);if(r.ok)await load();}
  async function refundPayment(paymentId:string){const reason=window.prompt("Why are you refunding this advertising payment?");if(!reason?.trim())return;if(!window.confirm("Submit a FULL refund through Paystack? The campaign will be paused. This sends a real refund request."))return;setBusy(true);const r=await fetch("/api/admin/ads/refund",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({payment_id:paymentId,reason})});const d=await r.json().catch(()=>({}));setNotice(d.error||d.message||"Refund request submitted.");setBusy(false);if(r.ok)await load();}
+ // The Supabase query builder return types are dynamic until generated database types are wired in.
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  async function run(fn:()=>any,msg:string){setBusy(true);const r=await fn();setNotice(r.error?.message||msg);if(!r.error){const {data:{user}}=await db.auth.getUser();if(user)await db.from("admin_audit_logs").insert({admin_id:user.id,action:"advertising_admin_action",target_type:"advertising",details:{message:msg}});await load();}setBusy(false);}
  const paid=payments.filter(p=>p.status==="paid");const revenue=paid.reduce((n,p)=>n+Number(p.amount_minor||0),0);const impressions=campaigns.reduce((n,c)=>n+Number(c.impressions||0),0);const clicks=campaigns.reduce((n,c)=>n+Number(c.clicks||0),0);
  async function createPackage(e:React.FormEvent){e.preventDefault();await run(()=>db.from("advertising_packages").insert({name:draft.name,description:draft.description,duration_days:Number(draft.days),price_minor:Math.round(Number(draft.price)*100),currency:"NGN",placement:draft.placement,is_featured:draft.featured,is_active:false}),"Package created as inactive. Review its price before enabling.");}
