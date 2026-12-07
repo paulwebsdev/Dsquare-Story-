@@ -125,3 +125,19 @@ create trigger on_auth_user_referral_confirmed after insert or update of email_c
 
 drop policy if exists "Admins review referrals" on public.referrals;
 create policy "Admins review referrals" on public.referrals for select to authenticated using(private.is_dsquare_admin());
+
+-- Prevent users from changing referral identity fields from their profile editor.
+create or replace function private.prevent_self_writer_privilege_escalation()
+returns trigger language plpgsql set search_path=''
+as $$
+begin
+ if auth.uid() is not null and not private.is_dsquare_admin() then
+  if new.is_writer is distinct from old.is_writer then
+   raise exception 'Only platform administrators can change writer access.' using errcode='42501';
+  end if;
+  if new.referral_code is distinct from old.referral_code or new.referred_by is distinct from old.referred_by then
+   raise exception 'Referral identity fields cannot be changed.' using errcode='42501';
+  end if;
+ end if;
+ return new;
+end $$;
