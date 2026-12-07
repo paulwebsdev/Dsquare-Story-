@@ -21,7 +21,7 @@ export function SiteHeader(){
    setSignedIn(Boolean(user));
    setIsAdmin(user?.app_metadata?.role==="admin"||user?.id==="f33ec3d0-bf28-4127-b7ec-c5998f329c56");
   };
-  db.auth.getUser().then(({data})=>syncUser(data.user));
+  db.auth.getSession().then(({data})=>syncUser(data.session?.user));
   const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>syncUser(session?.user));
   return()=>{alive=false;subscription.unsubscribe();};
  },[]);
