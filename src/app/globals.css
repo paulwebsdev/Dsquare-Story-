@@ -327,3 +327,23 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .story-review-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .story-review-meta span{color:#b78320;letter-spacing:1px}
 .story-review-meta small{color:var(--muted,#667);margin-left:auto}
+
+
+/* Writer daily and weekly writing goals */
+.writing-goals-panel{margin:22px 0;padding:22px;border:1px solid var(--border,#ddd);border-radius:18px}
+.writing-goal-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.writing-goal-stats>div{padding:14px;border:1px solid var(--border,#ddd);border-radius:12px}
+.writing-goal-stats strong{display:block;font-size:1.7rem}
+.writing-goal-stats span{display:block;color:var(--muted,#667);font-size:.88rem}
+.writing-goal-track{height:8px;background:var(--border,#ddd);border-radius:99px;margin-top:10px;overflow:hidden}
+.writing-goal-track>span{display:block;height:100%;background:var(--accent,#28745c);border-radius:99px}
+.writing-goal-form,.writing-goal-log{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:14px 0}
+.writing-goal-form label,.writing-goal-log label{display:grid;gap:6px;flex:1;min-width:140px;font-weight:600}
+.writing-goal-form input,.writing-goal-log input{padding:10px;border:1px solid var(--border,#ccc);border-radius:9px;background:var(--background,#fff);color:inherit;font:inherit}
+.writing-goal-log label{display:flex;align-items:center;flex-wrap:wrap}
+.writing-goal-log label input{flex-basis:100%}
+.writing-week-bars{display:flex;align-items:end;gap:10px;height:110px;padding:12px 4px 0;border-top:1px solid var(--border,#ddd)}
+.writing-week-bars>div{display:flex;flex:1;height:100%;align-items:center;justify-content:end;flex-direction:column;gap:6px}
+.writing-week-bars>div>span{display:block;width:100%;max-width:34px;min-height:4px;border-radius:7px 7px 2px 2px;background:var(--accent,#28745c)}
+.writing-week-bars small{font-size:.72rem;color:var(--muted,#667)}
+@media(max-width:600px){.writing-goal-stats{grid-template-columns:1fr}.writing-goal-form,.writing-goal-log{align-items:stretch}.writing-goal-form button,.writing-goal-log button{width:100%}}
