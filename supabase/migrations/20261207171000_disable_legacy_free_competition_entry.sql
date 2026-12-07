@@ -1,0 +1,2 @@
+revoke all on function public.submit_competition_entry(uuid,uuid) from public,anon,authenticated;
+revoke all on function private.submit_competition_entry_internal(uuid,uuid) from public,anon,authenticated;
