@@ -8,7 +8,7 @@ type Sponsor={id:string;competition_id:string;sponsor_name:string;amount_minor:n
 type Complaint={id:string;competition_id:string;subject:string;message:string;status:string;user_id:string;created_at:string};
 type Refund={id:string;payment_id:string;user_id:string;reason:string;status:string;admin_note:string;provider_reference:string|null;created_at:string};
 type Audit={id:string;action:string;details:Record<string,unknown>;created_at:string};
-const blank={title:"",slug:"",description:"",rules:"",prize_description:"",starts_at:"",ends_at:"",registration_opens_at:"",registration_closes_at:"",status:"draft",min_creator_level:1,max_entries:"",entry_fee_minor:"550",minimum_entries:"20",categories:"Romance, Action, Mystery, Drama",judging_mode:"judges",cover_image_url:"",first_prize_minor:"0",second_prize_minor:"0",third_prize_minor:"0",prize_funded_minor:"0",prize_announced:false};
+const blank={title:"",slug:"",description:"",rules:"",prize_description:"",starts_at:"",ends_at:"",registration_opens_at:"",registration_closes_at:"",status:"draft",min_creator_level:1,max_entries:"",entry_fee_minor:"550",minimum_entries:"50",categories:"Romance, Action, Mystery, Drama",judging_mode:"judges",cover_image_url:"",first_prize_minor:"0",second_prize_minor:"0",third_prize_minor:"0",prize_funded_minor:"0",prize_announced:false};
 const naira=(minor:number)=>"₦"+(Number(minor||0)/100).toLocaleString("en-NG",{maximumFractionDigits:2});
 const local=(v:string|null|undefined)=>v?new Date(v).toISOString().slice(0,16):"";
 export function AdminCompetitionsManager(){
