@@ -24,7 +24,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
   const ids=[...new Set((rows||[]).map(row=>row.user_id))];
   if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);setProfiles(Object.fromEntries(((people||[]) as ProfileRow[]).map(person=>[person.id,person])));}
  },[db,storySlug,chapterNumber]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{void load();},0);return()=>window.clearTimeout(timer);},[load]);
  async function toggleLike(){
   if(!userId){setNotice("Sign in to like this chapter.");return;}
   setBusy(true);setNotice("");
