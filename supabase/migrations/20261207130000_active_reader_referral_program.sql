@@ -91,21 +91,37 @@ create trigger referral_story_like after insert on public.story_likes for each r
 drop trigger if exists referral_share_action on public.referral_share_events;
 create trigger referral_share_action after insert on public.referral_share_events for each row execute function private.track_referral_activity();
 
--- Preserve the existing profile-creation behavior and add referral attribution.
+-- Keep profile creation intact, then attach referrals only after email confirmation.
 create or replace function private.handle_new_user()
 returns trigger language plpgsql security definer set search_path=''
 as $$
-declare v_code text; v_referrer uuid;
+declare v_code text;
 begin
  v_code:=upper(substr(encode(gen_random_bytes(6),'hex'),1,10));
  insert into public.profiles(id,display_name,referral_code)
  values(new.id,coalesce(new.raw_user_meta_data->>'display_name',split_part(coalesce(new.email,'reader'),'@',1)),v_code);
- select id into v_referrer from public.profiles
- where referral_code=upper(nullif(btrim(new.raw_user_meta_data->>'referral_code'),'')) and id<>new.id limit 1;
- if v_referrer is not null then
-  insert into public.referrals(referrer_id,referred_user_id,referral_code)
-  values(v_referrer,new.id,upper(new.raw_user_meta_data->>'referral_code')) on conflict(referred_user_id) do nothing;
-  update public.profiles set referred_by=v_referrer where id=new.id;
- end if;
  return new;
 end $$;
+
+create or replace function private.attach_confirmed_user_referral()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+declare v_referrer uuid; v_code text;
+begin
+ if new.email_confirmed_at is null then return new; end if;
+ if tg_op='UPDATE' and old.email_confirmed_at is not null then return new; end if;
+ v_code:=upper(nullif(btrim(new.raw_user_meta_data->>'referral_code'),''));
+ if v_code is null then return new; end if;
+ select id into v_referrer from public.profiles where referral_code=v_code and id<>new.id limit 1;
+ if v_referrer is null then return new; end if;
+ insert into public.referrals(referrer_id,referred_user_id,referral_code)
+ values(v_referrer,new.id,v_code) on conflict(referred_user_id) do nothing;
+ update public.profiles set referred_by=v_referrer where id=new.id and referred_by is null;
+ return new;
+end $$;
+revoke all on function private.attach_confirmed_user_referral() from public,anon,authenticated;
+drop trigger if exists on_auth_user_referral_confirmed on auth.users;
+create trigger on_auth_user_referral_confirmed after insert or update of email_confirmed_at on auth.users for each row execute function private.attach_confirmed_user_referral();
+
+drop policy if exists "Admins review referrals" on public.referrals;
+create policy "Admins review referrals" on public.referrals for select to authenticated using(private.is_dsquare_admin());
