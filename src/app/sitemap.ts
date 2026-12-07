@@ -8,6 +8,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   {url:base,changeFrequency:"daily",priority:1},
   {url:base+"/discover",changeFrequency:"daily",priority:.9},
   {url:base+"/signup",changeFrequency:"monthly",priority:.8},
+  {url:base+"/for-writers",changeFrequency:"monthly",priority:.8},
   {url:base+"/help",changeFrequency:"monthly",priority:.8},
   {url:base+"/advertise",changeFrequency:"monthly",priority:.6},
   {url:base+"/competitions",changeFrequency:"weekly",priority:.7},
