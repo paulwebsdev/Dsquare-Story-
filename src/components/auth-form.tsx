@@ -38,7 +38,7 @@ export function AuthForm({mode}:{mode:Mode}){
           password,
           options:{
             emailRedirectTo:(process.env.NEXT_PUBLIC_SITE_URL||location.origin)+"/auth/callback?next=/",
-            data:{display_name:String(form.get("displayName")||"").trim()}
+            data:{display_name:String(form.get("displayName")||"").trim(),referral_code:new URLSearchParams(window.location.search).get("ref")||""}
           }
         });
         if(error)throw error;
