@@ -1,0 +1,1 @@
+import {OfflineChapterView} from "@/components/offline-chapter-view";export const metadata={title:"Read Offline"};export default async function OfflineReadPage({params}:{params:Promise<{id:string}>}){const {id}=await params;return <OfflineChapterView id={id}/>;}
