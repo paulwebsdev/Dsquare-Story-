@@ -21,7 +21,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
   ]);
   setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
   if(user){const {data:mine}=await db.from("chapter_likes").select("id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",user.id).maybeSingle();setLiked(!!mine);}
-  const ids=[...new Set((rows||[]).map((row:any)=>row.user_id))];
+  const ids=[...new Set((rows||[]).map(row=>row.user_id))];
   if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);setProfiles(Object.fromEntries(((people||[]) as ProfileRow[]).map(person=>[person.id,person])));}
  },[db,storySlug,chapterNumber]);
  useEffect(()=>{void load();},[load]);
