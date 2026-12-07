@@ -31,8 +31,8 @@ export function AuthForm({mode}:{mode:Mode}){
     }
 
     try{
-      const db=createClient();
       if(mode==="signup"){
+        const db=createClient();
         const {data,error}=await db.auth.signUp({
           email,
           password,
@@ -50,21 +50,20 @@ export function AuthForm({mode}:{mode:Mode}){
           setMsg("Account created. Check your email to confirm your address before signing in.");
         }
       }else if(mode==="login"){
+        const db=createClient();
         const {error}=await db.auth.signInWithPassword({email,password});
         if(error)throw error;
         router.push("/");
         router.refresh();
       }else if(mode==="forgot"){
-        const {error}=await db.auth.resetPasswordForEmail(email,{
-          redirectTo:(process.env.NEXT_PUBLIC_SITE_URL||location.origin)+"/auth/callback?next=/reset-password"
-        });
-        if(error)throw error;
-        setMsg("If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
+        const response=await fetch("/api/auth/password-reset/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+        const result=await response.json();if(!response.ok)throw new Error(result.error||"Please try again.");
+        setMsg(result.message||"If an account exists for that email, a password reset link has been sent.");
       }else{
-        const {error}=await db.auth.updateUser({password});
-        if(error)throw error;
-        setCompleted(true);
-        setMsg("Your password has been changed successfully. You can now sign in with your new password.");
+        const token=new URLSearchParams(window.location.search).get("token")||"";
+        const response=await fetch("/api/auth/password-reset/confirm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password})});
+        const result=await response.json();if(!response.ok)throw new Error(result.error||"Please request a new reset link.");
+        setCompleted(true);setMsg(result.message||"Your password has been changed. You can now sign in.");
       }
     }catch(error){
       const message=error instanceof Error?error.message:"Something went wrong. Please try again.";
