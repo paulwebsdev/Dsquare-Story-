@@ -1,0 +1,1 @@
+import {StoryClubRoom} from "@/components/story-club-room";export const metadata={title:"Story Club"};export default async function ClubPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;return <div className="container app-page"><StoryClubRoom slug={slug}/></div>;}
