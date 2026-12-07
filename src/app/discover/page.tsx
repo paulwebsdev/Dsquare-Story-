@@ -11,12 +11,20 @@ const cats=[["Romance","romance"],["Action & Adventure","action-adventure"],["Ho
 export default async function Discover({searchParams}:{searchParams:Promise<{q?:string}>}){
  const {q=""}=await searchParams;const term=q.trim().slice(0,80);const db=await createClient();
  let stories:{id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status?:string}[]=[];
- if(db&&!term){const {data}=await db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status").eq("status","published").order("published_at",{ascending:false}).limit(12);stories=data||[];}
  type TrendingStory={id:string;title:string;slug:string;synopsis:string|null;cover_image_url:string|null;completion_status?:string;published_at:string|null;author_username:string|null;author_display_name:string|null;author_avatar_url:string|null;trending_score:number};
  let trending:TrendingStory[]=[];
- if(db&&!term){const {data}=await db.rpc("get_trending_stories",{p_limit:8});trending=(data||[]) as TrendingStory[];}
  let promoted:typeof stories=[];
- if(db&&!term){const {data:boostRows}=await db.from("story_boosts").select("story_id").eq("status","active").gt("ends_at",new Date().toISOString()).order("starts_at",{ascending:false}).limit(8);const ids=[...new Set((boostRows||[]).map(row=>row.story_id))];if(ids.length){const {data}=await db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status").in("id",ids).eq("status","published");promoted=(data||[]).map(s=>({...s}));promoted.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));}}
+ if(db&&!term){
+  const [recentResult,trendingResult,boostResult]=await Promise.all([
+   db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status").eq("status","published").order("published_at",{ascending:false}).limit(12),
+   db.rpc("get_trending_stories",{p_limit:8}),
+   db.from("story_boosts").select("story_id").eq("status","active").gt("ends_at",new Date().toISOString()).order("starts_at",{ascending:false}).limit(8)
+  ]);
+  stories=recentResult.data||[];
+  trending=(trendingResult.data||[]) as TrendingStory[];
+  const ids=[...new Set((boostResult.data||[]).map(row=>row.story_id))];
+  if(ids.length){const {data}=await db.from("stories").select("id,title,slug,synopsis,cover_image_url,completion_status").in("id",ids).eq("status","published");promoted=(data||[]).map(s=>({...s}));promoted.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));}
+ }
  const promotedIds=new Set(promoted.map(s=>s.id));const recent=stories.filter(s=>!promotedIds.has(s.id));
  const archive=legacyStories.slice(0,12);
  return <div className="app-page"><section className="discover-hero"><span className="eyebrow">THE DSQUARE STORY UNIVERSE</span><h1>Find a story that feels like yours.</h1><p>Explore new voices, unexpected worlds and writers worth following.</p><SearchExperience initialQuery={term}/></section>
