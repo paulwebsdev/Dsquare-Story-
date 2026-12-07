@@ -8,6 +8,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   {url:base,changeFrequency:"daily",priority:1},
   {url:base+"/discover",changeFrequency:"daily",priority:.9},
   {url:base+"/signup",changeFrequency:"monthly",priority:.8},
+  {url:base+"/help",changeFrequency:"monthly",priority:.8},
+  {url:base+"/advertise",changeFrequency:"monthly",priority:.6},
   {url:base+"/competitions",changeFrequency:"weekly",priority:.7},
   ...["about","contact","privacy","terms"].map(s=>({url:base+"/"+s,changeFrequency:"monthly" as const,priority:.4})),
   ...slugs.map(s=>({url:base+"/categories/"+s,changeFrequency:"weekly" as const,priority:.7})),
