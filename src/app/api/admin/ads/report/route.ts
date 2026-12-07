@@ -19,8 +19,12 @@ export async function GET(request:NextRequest){
   if(from)dq=dq.gte("created_at",from);if(to)dq=dq.lte("created_at",to+"T23:59:59.999Z");
   const {data:disputes,error:disputeError}=await dq;if(disputeError)throw disputeError;
   const header=["Record type","Reference","Advertiser","Email","Campaign","Placement","Amount minor","Currency","Status","Reason","Created at","Paid at"];
+  // Supabase relationship result types are dynamic until generated database typings are added.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const paymentRows=(payments||[]).map((p:any)=>["payment",p.provider_reference,p.advertiser_accounts?.business_name,p.advertiser_accounts?.contact_email,p.ad_campaigns?.name,p.ad_campaigns?.placement,p.amount_minor,p.currency,p.status,"",p.created_at,p.paid_at]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const refundRows=(refunds||[]).map((r:any)=>["refund",r.provider_reference,r.advertiser_accounts?.business_name,r.advertiser_accounts?.contact_email,"","",r.amount_minor,r.currency,r.status,r.reason,r.created_at,""]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const disputeRows=(disputes||[]).map((d:any)=>["dispute",d.provider_reference,d.advertiser_accounts?.business_name,d.advertiser_accounts?.contact_email,"","", "", "",d.status,d.event_type+" "+(d.resolution||""),d.created_at,""]);
   const csv=[header,...paymentRows,...refundRows,...disputeRows].map(row=>row.map(cell).join(",")).join("\r\n");
   return new NextResponse(csv,{headers:{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="dsquare-advertising-financial-report.csv"',"Cache-Control":"private, no-store"}});
