@@ -9,7 +9,7 @@ export default function CoinPurchasePanel({packages,testMode}:{packages:CoinPack
  useEffect(()=>{
   const payment=params.get("payment"),reference=params.get("reference");
   if(payment!=="success"||!reference)return;
-  let active=true;setMessage("Checking your payment with Paystack…");
+  let active=true;
   fetch("/api/paystack/verify?reference="+encodeURIComponent(reference),{method:"GET",cache:"no-store"})
    .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Payment verification failed.");return d;})
    .then(d=>{if(active){setMessage(d.already_processed?"This payment was already credited.":"Payment confirmed. Your D-Coins have been added.");router.refresh();}})
@@ -25,7 +25,7 @@ export default function CoinPurchasePanel({packages,testMode}:{packages:CoinPack
  return <section className="app-section" aria-labelledby="buy-coins-title">
   <div className="app-section-heading"><h2 id="buy-coins-title">Buy D-Coins</h2>{testMode?<span className="eyebrow">TEST MODE</span>:null}</div>
   <p className="muted">{testMode?"Test checkout only. Paystack test mode does not charge real money.":"Choose a package to add D-Coins to your wallet."}</p>
-  {message?<p role="status" className="empty-state">{message}</p>:null}
+  {message||((params.get("payment")==="success"&&params.get("reference"))?"Checking your payment with Paystack…":"")?<p role="status" className="empty-state">{message||"Checking your payment with Paystack…"}</p>:null}
   <div className="money-list">{packages.map(pack=><article key={pack.id}>
    <div><strong>{Number(pack.coin_amount).toLocaleString()} D-Coins{pack.bonus_coins?" + "+Number(pack.bonus_coins).toLocaleString()+" bonus":""}</strong><small>{pack.name}</small></div>
    <div><strong>₦{(Number(pack.price_minor)/100).toLocaleString("en-NG")}</strong><button type="button" className="button button-dark" disabled={busy!==null} onClick={()=>buy(pack.id)}>{busy===pack.id?"Opening…":"Buy"}</button></div>
