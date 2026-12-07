@@ -141,3 +141,12 @@ begin
  end if;
  return new;
 end $$;
+
+-- Register the referral notification type with the platform notification constraint.
+alter table public.notifications drop constraint if exists notifications_type_check;
+alter table public.notifications add constraint notifications_type_check check(type = any(array[
+ 'new_follower','new_comment','new_reply','story_liked','platform_announcement',
+ 'advertiser_account_status','advertising_campaign_review','advertising_payment_success',
+ 'advertising_refund_status','advertising_payment_dispute','creator_withdrawal_update',
+ 'creator_cash_earning','referral_reward'
+]::text[]));
