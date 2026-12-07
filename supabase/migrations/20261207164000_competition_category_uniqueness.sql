@@ -1,0 +1,2 @@
+alter table public.competition_entries drop constraint if exists competition_entries_competition_id_story_id_key;
+alter table public.competition_entries add constraint competition_entries_competition_story_category_key unique(competition_id,story_id,category);
