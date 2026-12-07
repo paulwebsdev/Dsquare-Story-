@@ -7,6 +7,8 @@ export const dynamic="force-dynamic";
 export async function POST(request:NextRequest){
  const rawBody=await request.text();
  if(!verifyPaystackWebhook(rawBody,request.headers))return NextResponse.json({error:"Invalid Paystack webhook signature."},{status:401});
+ // Paystack sends a provider-defined JSON payload; the signature is verified before parsing.
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  let event:any;try{event=JSON.parse(rawBody);}catch{return NextResponse.json({error:"Invalid webhook payload."},{status:400});}
  const type=String(event.event||"");const data=event.data||{};
  try{
