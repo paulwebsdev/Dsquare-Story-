@@ -11,7 +11,7 @@ export async function POST(request:NextRequest){
  if(!body?.competition_id||!body.story_id||!body.category)return NextResponse.json({error:"Choose a competition, story and category."},{status:400});
  let admin;let secret:string;try{admin=createPaystackAdminClient();secret=getPaystackApiSecret();}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Payments are unavailable."},{status:503});}
  const [{data:competition,error:cError},{data:story,error:sError}]=await Promise.all([
-  admin.from("creator_competitions").select("id,title,status,entry_fee_minor,categories,starts_at,ends_at,registration_opens_at,registration_closes_at,registration_extended_until,max_entries").eq("id",body.competition_id).maybeSingle(),
+  admin.from("creator_competitions").select("id,title,status,entry_fee_minor,categories,starts_at,ends_at,registration_opens_at,registration_closes_at,registration_extended_until,max_entries,min_creator_level").eq("id",body.competition_id).maybeSingle(),
   admin.from("stories").select("id,title,author_id,status").eq("id",body.story_id).maybeSingle()
  ]);
  if(cError||!competition)return NextResponse.json({error:"Competition not found."},{status:404});
@@ -19,8 +19,17 @@ export async function POST(request:NextRequest){
  const now=Date.now();const opens=new Date(competition.registration_opens_at||competition.starts_at).getTime();const closes=new Date(competition.registration_extended_until||competition.registration_closes_at||competition.ends_at).getTime();
  if(competition.status!=="open"||now<opens||now>closes)return NextResponse.json({error:"Registration is not open."},{status:409});
  const categories=(competition.categories||["General"]) as string[];if(!categories.includes(body.category))return NextResponse.json({error:"Choose a category offered by this competition."},{status:400});
- const {data:existing}=await admin.from("competition_entries").select("id").eq("competition_id",competition.id).eq("user_id",user.id).eq("category",body.category).maybeSingle();
+ const {data:progress,error:progressError}=await auth.rpc("get_creator_progress");
+ if(progressError)return NextResponse.json({error:"Unable to verify your creator eligibility."},{status:503});
+ if(Number(progress?.level||1)<Number(competition.min_creator_level||1))return NextResponse.json({error:"Your creator level is not high enough for this competition."},{status:403});
+ const [{data:existing},{count:entryCount},{data:pending}]=await Promise.all([
+  admin.from("competition_entries").select("id").eq("competition_id",competition.id).eq("user_id",user.id).eq("category",body.category).maybeSingle(),
+  admin.from("competition_entries").select("id",{count:"exact",head:true}).eq("competition_id",competition.id).eq("status","submitted"),
+  admin.from("competition_entry_payments").select("id").eq("competition_id",competition.id).eq("user_id",user.id).eq("category",body.category).eq("status","pending").limit(1).maybeSingle()
+ ]);
  if(existing)return NextResponse.json({error:"You already have an entry in this category."},{status:409});
+ if(pending)return NextResponse.json({error:"You already have a payment awaiting confirmation for this category."},{status:409});
+ if(competition.max_entries!==null&&Number(entryCount||0)>=Number(competition.max_entries))return NextResponse.json({error:"This competition has reached its entry limit."},{status:409});
  const amount=Number(competition.entry_fee_minor);if(!Number.isSafeInteger(amount)||amount<100)return NextResponse.json({error:"The competition entry fee is invalid."},{status:500});
  const reference="DSQCOMP"+randomUUID().replaceAll("-","").slice(0,20).toUpperCase();
  const {error:orderError}=await admin.from("competition_entry_payments").insert({competition_id:competition.id,user_id:user.id,story_id:story.id,category:body.category,amount_minor:amount,currency:"NGN",provider_reference:reference,status:"pending"});
