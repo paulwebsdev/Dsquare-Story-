@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /story/
+Allow: /writer/
+Allow: /categories/
+Allow: /discover
+Allow: /advertise
+Allow: /signup
+Allow: /login
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /library/
+Disallow: /wallet/
+Disallow: /notifications/
+Disallow: /settings/
+Disallow: /following/
+Disallow: /earnings/
+Disallow: /write/
+Disallow: /advertise/dashboard/
+Disallow: /auth/
+Disallow: /api/
+
+Sitemap: https://dsquarestories.name.ng/sitemap.xml
