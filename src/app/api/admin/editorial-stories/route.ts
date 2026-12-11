@@ -27,7 +27,20 @@ export async function GET(){
 }
 export async function POST(request:NextRequest){
  const c=await clients();if("error" in c)return NextResponse.json({error:c.error},{status:401});
- const b=await request.json();const author_id=String(b.author_id||"");const title=String(b.title||"").trim();const synopsis=String(b.synopsis||"").trim();const chapterTitle=String(b.chapter_title||"").trim();const chapterBody=String(b.chapter_body||"").trim();
+ const b=await request.json();
+ if(b.kind==="chapter"){
+  const story_id=String(b.story_id||"");const title=String(b.title||"").trim();const body=String(b.body||"").trim();
+  if(!story_id||!title||body.length<20)return NextResponse.json({error:"Provide a chapter title and at least 20 characters of content."},{status:400});
+  const {data:story}=await c.admin.from("stories").select("author_id").eq("id",story_id).maybeSingle();
+  const {data:owned}=await c.admin.from("editorial_author_accounts").select("user_id").eq("user_id",story?.author_id||"").maybeSingle();
+  if(!owned)return NextResponse.json({error:"Choose a story owned by a managed author."},{status:403});
+  const {data:last}=await c.admin.from("chapters").select("chapter_number").eq("story_id",story_id).order("chapter_number",{ascending:false}).limit(1).maybeSingle();
+  const {error}=await c.admin.from("chapters").insert({story_id,chapter_number:(last?.chapter_number||0)+1,title,body,is_published:!!b.is_published});
+  if(error)return NextResponse.json({error:error.message},{status:400});
+  await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_chapter_created",target_type:"story",target_id:story_id,details:{title}});
+  return NextResponse.json({ok:true});
+ }
+ const author_id=String(b.author_id||"");const title=String(b.title||"").trim();const synopsis=String(b.synopsis||"").trim();const chapterTitle=String(b.chapter_title||"").trim();const chapterBody=String(b.chapter_body||"").trim();
  if(!author_id||title.length<3||title.length>100||synopsis.length<20||synopsis.length>1200)return NextResponse.json({error:"Choose an author and provide a title and description."},{status:400});
  const {data:owned}=await c.admin.from("editorial_author_accounts").select("user_id").eq("user_id",author_id).maybeSingle();
  if(!owned)return NextResponse.json({error:"Choose one of the managed author accounts."},{status:400});
