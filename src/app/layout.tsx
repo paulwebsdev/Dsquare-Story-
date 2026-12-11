@@ -7,7 +7,7 @@ import {OfflineServiceWorker} from "@/components/offline-service-worker";
 import {PwaInstallPrompt} from "@/components/pwa-install-prompt";
 import {SiteSplashScreen} from "@/components/site-splash-screen";
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng";
-const brandImage="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEik3ccnMKAp5GQaonsOvBangj92ic9aLj35DpNdxUuTMucC5zfCtgElgI8bgXx_H18EIJ9YxXFaBYJGt1CdiCfVnvHhDHa4";
+const brandImage="https://raw.githubusercontent.com/paulwebsdev/Dsquare-Story-/main/1797017964447.jpg";
 const siteStructuredData={
  "@context":"https://schema.org",
  "@graph":[
