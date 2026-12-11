@@ -5,6 +5,7 @@ import {SiteHeader} from "@/components/site-header";
 import {SiteFooter} from "@/components/site-footer";
 import {OfflineServiceWorker} from "@/components/offline-service-worker";
 import {PwaInstallPrompt} from "@/components/pwa-install-prompt";
+import {SiteSplashScreen} from "@/components/site-splash-screen";
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng";
 const brandImage="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEik3ccnMKAp5GQaonsOvBangj92ic9aLj35DpNdxUuTMucC5zfCtgElgI8bgXx_H18EIJ9YxXFaBYJGt1CdiCfVnvHhDHa4";
 const siteStructuredData={
@@ -24,4 +25,4 @@ export const metadata:Metadata={
  twitter:{card:"summary_large_image",title:"DSquare Stories — Read, Imagine, Belong",description:"Discover original stories, read new chapters and publish your own stories.",images:[{url:brandImage,alt:"DSquare Stories — Read, Write and Share"}]},
  verification:{google:"coHuRxThDAkUzTKzSTftGDy9alZXuEOyuFFJUcP7-dw"}
 };
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><body><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(siteStructuredData).replace(/</g,"\\u003c")}}/><ThemeProvider><OfflineServiceWorker/><PwaInstallPrompt/><SiteHeader/><main>{children}</main><SiteFooter/></ThemeProvider></body></html>;}
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><body><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(siteStructuredData).replace(/</g,"\\u003c")}}/><ThemeProvider><SiteSplashScreen/><OfflineServiceWorker/><PwaInstallPrompt/><SiteHeader/><main>{children}</main><SiteFooter/></ThemeProvider></body></html>;}
