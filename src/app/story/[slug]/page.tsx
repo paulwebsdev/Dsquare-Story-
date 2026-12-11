@@ -11,6 +11,7 @@ import {ReadingListAction} from "@/components/reading-list-action";
 import {SimilarStories} from "@/components/similar-stories";
 import {StoryReviews} from "@/components/story-reviews";
 import {StoryExportButton} from "@/components/story-export-button";
+export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const legacy=getLegacyStory(slug);
