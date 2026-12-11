@@ -20,30 +20,43 @@ async function clients(){
 }
 export async function GET(){
  const c=await clients();if("error" in c)return NextResponse.json({error:c.error},{status:401});
- const {data,error}=await c.admin.from("editorial_author_accounts").select("user_id,is_active,disclosure_label,created_at,profiles:profiles(id,username,display_name,bio,avatar_url,is_writer)").order("created_at");
+ const {data,error}=await c.admin.from("editorial_author_accounts").select("user_id,is_active,created_at").order("created_at");
  if(error)return NextResponse.json({error:error.message},{status:500});
- return NextResponse.json({authors:data||[]});
+ const ids=(data||[]).map(row=>row.user_id);
+ const {data:profiles, error:profileError}=ids.length
+  ? await c.admin.from("profiles").select("id,username,display_name,bio,avatar_url,is_writer").in("id",ids)
+  : {data:[],error:null};
+ if(profileError)return NextResponse.json({error:profileError.message},{status:500});
+ const byId=new Map((profiles||[]).map(profile=>[profile.id,profile]));
+ return NextResponse.json({authors:(data||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}))});
 }
 export async function POST(){
  const c=await clients();if("error" in c)return NextResponse.json({error:c.error},{status:401});
- const {data:existing,error:readError}=await c.admin.from("editorial_author_accounts").select("user_id").limit(5);
+ const {data:existing,error:readError}=await c.admin.from("editorial_author_accounts").select("user_id");
  if(readError)return NextResponse.json({error:readError.message},{status:500});
- const already=new Set((existing||[]).map(x=>x.user_id));
+ const existingIds=new Set((existing||[]).map(x=>x.user_id));
+ const {data:userPage,error:userListError}=await c.admin.auth.admin.listUsers({page:1,perPage:1000});
+ if(userListError)return NextResponse.json({error:userListError.message},{status:500});
+ const usersByEmail=new Map((userPage.users||[]).map(user=>[(user.email||"").toLowerCase(),user]));
  const created=[];
  for(const item of names){
-  if(already.size>=5)break;
-  if([...already].length>=5)break;
-  const email="editorial+"+item.username+"@dsquarestories.name.ng";
-  const {data,error}=await c.admin.auth.admin.createUser({email,password:crypto.randomUUID()+crypto.randomUUID()+"A9!",email_confirm:true,user_metadata:{display_name:item.display_name,editorial_managed:true},app_metadata:{editorial_managed:true}});
-  if(error){if(error.message.toLowerCase().includes("already"))continue;return NextResponse.json({error:"Could not create editorial account: "+error.message,created},{status:500});}
-  const uid=data.user.id;
+  const email=("editorial+"+item.username+"@dsquarestories.name.ng").toLowerCase();
+  let user=usersByEmail.get(email);
+  if(!user){
+   const {data,error}=await c.admin.auth.admin.createUser({email,password:crypto.randomUUID()+crypto.randomUUID()+"A9!",email_confirm:true,user_metadata:{display_name:item.display_name,editorial_managed:true},app_metadata:{editorial_managed:true}});
+   if(error)return NextResponse.json({error:"Could not create editorial account: "+error.message,created},{status:500});
+   user=data.user;
+  }
+  const uid=user.id;
   const {error:profileError}=await c.admin.from("profiles").update({display_name:item.display_name,username:item.username,bio:item.bio,is_writer:true}).eq("id",uid);
-  if(profileError)return NextResponse.json({error:"Account created but profile setup failed: "+profileError.message,created},{status:500});
-  const {error:markError}=await c.admin.from("editorial_author_accounts").insert({user_id:uid,created_by:c.user.id,disclosure_label:"DSquare-managed editorial account"});
-  if(markError)return NextResponse.json({error:"Account created but editorial registration failed: "+markError.message,created},{status:500});
-  await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_author_created",target_type:"editorial_author",target_id:uid,details:{username:item.username}});
-  created.push({user_id:uid,username:item.username});
-  already.add(uid);
+  if(profileError)return NextResponse.json({error:"Account exists but profile setup failed: "+profileError.message,created},{status:500});
+  if(!existingIds.has(uid)){
+   const {error:markError}=await c.admin.from("editorial_author_accounts").insert({user_id:uid,created_by:c.user.id,disclosure_label:"Private editorial management"});
+   if(markError)return NextResponse.json({error:"Account exists but editorial registration failed: "+markError.message,created},{status:500});
+   await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_author_created",target_type:"editorial_author",target_id:uid,details:{username:item.username}});
+   created.push({user_id:uid,username:item.username});
+   existingIds.add(uid);
+  }
  }
  return NextResponse.json({created,count:already.size});
 }
