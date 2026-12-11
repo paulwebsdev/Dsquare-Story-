@@ -59,6 +59,26 @@ export async function POST(request:NextRequest){
 export async function PATCH(request:NextRequest){
  const c=await clients();if("error" in c)return NextResponse.json({error:c.error},{status:401});
  const b=await request.json();const kind=String(b.kind||"");
+ if(kind==="publish_all"){
+  const id=String(b.id||"");
+  const {data:story}=await c.admin.from("stories").select("id,author_id,title").eq("id",id).maybeSingle();
+  if(!story)return NextResponse.json({error:"Story not found."},{status:404});
+  const {data:owned}=await c.admin.from("editorial_author_accounts").select("user_id").eq("user_id",story.author_id).maybeSingle();
+  if(!owned)return NextResponse.json({error:"This story is not part of a managed author."},{status:403});
+  const {count,error:countError}=await c.admin.from("chapters").select("id",{count:"exact",head:true}).eq("story_id",id);
+  if(countError)return NextResponse.json({error:countError.message},{status:400});
+  if(!count)return NextResponse.json({error:"Add at least one chapter before publishing."},{status:400});
+  const now=new Date().toISOString();
+  const {error:storyError}=await c.admin.from("stories").update({status:"published",published_at:now,updated_at:now}).eq("id",id);
+  if(storyError)return NextResponse.json({error:storyError.message},{status:400});
+  const {error:chapterError}=await c.admin.from("chapters").update({is_published:true,scheduled_publish_at:null,updated_at:now}).eq("story_id",id);
+  if(chapterError){
+   await c.admin.from("stories").update({status:"draft",published_at:null,updated_at:new Date().toISOString()}).eq("id",id);
+   return NextResponse.json({error:chapterError.message},{status:400});
+  }
+  await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_story_and_all_chapters_published",target_type:"story",target_id:id,details:{title:story.title,chapter_count:count}});
+  return NextResponse.json({ok:true,published_chapters:count});
+ }
  if(kind==="chapter"){
   const id=String(b.id||"");const title=String(b.title||"").trim();const body=String(b.body||"").trim();
   if(!id||!title||body.length<20)return NextResponse.json({error:"A chapter title and at least 20 characters of content are required."},{status:400});
