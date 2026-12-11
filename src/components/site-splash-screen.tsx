@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from "react";
 
-const brandImage="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEik3ccnMKAp5GQaonsOvBangj92ic9aLj35DpNdxUuTMucC5zfCtgElgI8bgXx_H18EIJ9YxXFaBYJGt1CdiCfVnvHhDHa4";
+const brandImage="https://raw.githubusercontent.com/paulwebsdev/Dsquare-Story-/main/1797017964447.jpg";
 
 export function SiteSplashScreen(){
  const [visible,setVisible]=useState(true);
