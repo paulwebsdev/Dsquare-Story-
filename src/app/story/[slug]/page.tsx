@@ -12,24 +12,33 @@ import {SimilarStories} from "@/components/similar-stories";
 import {StoryReviews} from "@/components/story-reviews";
 import {StoryExportButton} from "@/components/story-export-button";
 export const dynamic="force-dynamic";
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;
  const legacy=getLegacyStory(slug);
- if(legacy){const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\\/+$/, "");const url=base+`/story/${encodeURIComponent(slug)}`;const image=base+`/api/og/story/${encodeURIComponent(slug)}`;return {title:legacy.title,description:legacy.synopsis,alternates:{canonical:url},openGraph:{type:"article",url,siteName:"DSquare Stories",title:legacy.title,description:legacy.synopsis,images:[{url:image,secureUrl:image,type:"image/png",width:1200,height:630,alt:legacy.title}]},twitter:{card:"summary_large_image",title:legacy.title,description:legacy.synopsis,images:[image]}};}
+ const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\/+$/, "");
+ const url=base+`/story/${encodeURIComponent(slug)}`;
+ const image=base+`/api/og/story/${encodeURIComponent(slug)}`;
+ if(legacy) {
+  return {
+   title:legacy.title,
+   description:legacy.synopsis,
+   alternates:{canonical:url},
+   openGraph:{type:"article",url,siteName:"DSquare Stories",title:legacy.title,description:legacy.synopsis,images:[{url:image,alt:legacy.title}]},
+   twitter:{card:"summary_large_image",title:legacy.title,description:legacy.synopsis,images:[image]}
+  };
+ }
  const db=await createClient();
  if(!db)return {title:"Story | DSquare Stories"};
- const {data}=await db.from("stories").select("title,synopsis,cover_image_url,published_at,completion_status").eq("slug",slug).eq("status","published").maybeSingle();
+ const {data}=await db.from("stories").select("title,synopsis,published_at").eq("slug",slug).eq("status","published").maybeSingle();
  if(!data)return {title:"Story | DSquare Stories",description:"Read stories on DSquare Stories."};
  const title=data.title||"Story";
  const description=(data.synopsis||"Read this story on DSquare Stories.").replace(/\s+/g," ").trim().slice(0,300);
- const url=new URL(`/story/${encodeURIComponent(slug)}`,process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").toString();
- const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\\/+$/, "");\n const image=base+`/api/og/story/${encodeURIComponent(slug)}`;
  return {
   title,
   description,
   alternates:{canonical:url},
-  openGraph:{type:"article",url,siteName:"DSquare Stories",title,description,...(image?{images:[{url:image,alt:title}]}:{}),...(data.published_at?{publishedTime:data.published_at}:{})},
-  twitter:{card:image?"summary_large_image":"summary",title,description,...(image?{images:[image]}:{})}
+  openGraph:{type:"article",url,siteName:"DSquare Stories",title,description,images:[{url:image,alt:title}],...(data.published_at?{publishedTime:data.published_at}:{})},
+  twitter:{card:"summary_large_image",title,description,images:[image]}
  };
 }
 export default async function StoryPage({params}:{params:Promise<{slug:string}>}){
