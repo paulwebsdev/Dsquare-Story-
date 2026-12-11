@@ -15,8 +15,8 @@ export default function manifest():MetadataRoute.Manifest {
     theme_color: "#173d2b",
     categories: ["books", "education", "entertainment"],
     icons: [
-      {src: "/pwa-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any"},
-      {src: "/pwa-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable"}
+      {src: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEik3ccnMKAp5GQaonsOvBangj92ic9aLj35DpNdxUuTMucC5zfCtgElgI8bgXx_H18EIJ9YxXFaBYJGt1CdiCfVnvHhDHa4", sizes: "any", type: "image/jpeg", purpose: "any"},
+      {src: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEik3ccnMKAp5GQaonsOvBangj92ic9aLj35DpNdxUuTMucC5zfCtgElgI8bgXx_H18EIJ9YxXFaBYJGt1CdiCfVnvHhDHa4", sizes: "any", type: "image/jpeg", purpose: "maskable"}
     ],
     shortcuts: [
       {name: "Discover stories", short_name: "Discover", url: "/discover"},
