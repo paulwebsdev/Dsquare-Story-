@@ -431,3 +431,27 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .dsquare-image-card small,.dsquare-admin-image-grid small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .dsquare-admin-image-grid strong{font-size:12px;overflow-wrap:anywhere}
 @media(max-width:640px){.dsquare-image-actions{align-items:stretch;flex-direction:column}.dsquare-image-actions .button{width:100%}.dsquare-image-actions input{width:100%}}
+
+
+/* Community follow and people directory */
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.people-card{display:grid;gap:12px;align-content:start;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.people-card-profile{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none;color:var(--ink)}
+.people-card-profile img,.people-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover}
+.people-avatar{display:grid;place-items:center;background:var(--surface-soft,var(--line));font-size:19px;font-weight:800}
+.people-card-profile>span:last-child{display:grid;gap:4px;min-width:0}
+.people-card-profile strong{font-size:14px}
+.people-card-profile small,.people-card>p{color:var(--muted);font-size:12px}
+.people-card>p{margin:0;line-height:1.5}
+.follow-action-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.follow-button{min-height:38px;padding:8px 14px;font-size:13px}
+.follow-button.is-following{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.follow-count,.follow-self-label{font-size:12px;color:var(--muted)}
+.follow-error{width:100%;color:#b42318}
+.writer-profile-actions{display:flex;align-items:center;gap:12px;margin-top:16px}
+.people-discovery-link .section-heading{align-items:center}
+.boost-wallet-balance{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.boost-wallet-balance span{color:var(--muted);font-size:12px}
+.boost-wallet-balance strong{font-size:15px}
+.boost-wallet-balance a{margin-left:auto;font-size:12px;font-weight:700}
+@media(max-width:640px){.people-grid{grid-template-columns:1fr}.people-discovery-link .section-heading{align-items:flex-start;flex-direction:column}.boost-wallet-balance a{margin-left:0;width:100%}}
