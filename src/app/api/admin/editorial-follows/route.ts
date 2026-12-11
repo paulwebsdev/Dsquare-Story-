@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
-type Member={id:string;username:string|null;display_name:string|null;bio:string|null;avatar_url:string|null;is_writer:boolean;created_at?:string};
+type Member={id:string;username:string|null;display_name:string|null;bio?:string|null;avatar_url:string|null;is_writer:boolean;created_at?:string};
 const ADMIN_ID="f33ec3d0-bf28-4127-bb3e-c5998f329c56";
 async function context(){
  const session=await createClient();if(!session)return {error:"Authentication unavailable."};
