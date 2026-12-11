@@ -24,6 +24,12 @@ export function AuthForm({mode}:{mode:Mode}){
     const password=String(form.get("password")||"");
     const confirmPassword=String(form.get("confirmPassword")||"");
 
+    if(mode==="signup" && String(form.get("displayName")||"").trim().toLowerCase()==="dsquare"){
+      setErr("The name DSquare is reserved for the site administrator. Please choose another display name.");
+      setBusy(false);
+      return;
+    }
+
     if(mode==="reset" && password!==confirmPassword){
       setErr("Your passwords do not match.");
       setBusy(false);
