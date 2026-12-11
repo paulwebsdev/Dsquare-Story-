@@ -13,7 +13,7 @@ async function context(){
 }
 export async function GET(request:NextRequest){
  const c=await context();if("error" in c)return NextResponse.json({error:c.error},{status:401});
- const params=request.nextUrl.searchParams,authorId=params.get("author_id")||"",q=(params.get("q")||"").trim().slice(0,60);
+ const params=request.nextUrl.searchParams,authorId=params.get("author_id")||"",q=(params.get("q")||"").replace(/[^a-zA-Z0-9_ ]/g,"").trim().slice(0,60);
  const {data:accounts,error}=await c.admin.from("editorial_author_accounts").select("user_id,is_active").eq("is_active",true).order("created_at");
  if(error)return NextResponse.json({error:error.message},{status:500});
  const ids=(accounts||[]).map(a=>a.user_id);
