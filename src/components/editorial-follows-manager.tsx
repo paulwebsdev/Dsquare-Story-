@@ -10,8 +10,8 @@ export function EditorialFollowsManager(){
   setAuthors(j.authors||[]);setFollowing(j.following||[]);setResults(j.search||[]);
   if(!authorId&&j.authors?.length)setAuthorId(j.authors[0].id);
  }
- useEffect(()=>{void load("");},[]);
- useEffect(()=>{if(authorId)void load("");},[authorId]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{void load("");},0);return()=>window.clearTimeout(timer);},[]);
+ useEffect(()=>{if(!authorId)return;const timer=window.setTimeout(()=>{void load("");},0);return()=>window.clearTimeout(timer);},[authorId]);
  async function search(e:React.FormEvent){e.preventDefault();await load(query);}
  async function toggle(target:Profile,action:"follow"|"unfollow"){
   if(!authorId)return;setBusy(true);setMessage("");
