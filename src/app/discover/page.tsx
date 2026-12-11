@@ -6,6 +6,7 @@ import {legacyStories} from "@/lib/legacy-stories";
 import {NewVoices} from "@/components/new-voices";
 import {PopularWriters} from "@/components/popular-writers";
 import {CommunityReadingLists} from "@/components/community-reading-lists";
+export const dynamic="force-dynamic";
 export const metadata={title:"Discover stories and writers"};
 const cats=[["Romance","romance"],["Action & Adventure","action-adventure"],["Horror","horror"],["Mystery & Suspense","mystery-suspense"],["Fantasy & Supernatural","fantasy-supernatural"],["Comedy","comedy"],["Drama","drama"],["Science Fiction","science-fiction"],["African Stories","african-stories"],["True-Life Stories","true-life-stories"]];
 export default async function Discover({searchParams}:{searchParams:Promise<{q?:string}>}){
