@@ -15,7 +15,7 @@ export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const legacy=getLegacyStory(slug);
- if(legacy){const url=new URL(`/story/${encodeURIComponent(slug)}`,process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").toString();return {title:legacy.title,description:legacy.synopsis,alternates:{canonical:url},openGraph:{type:"article",url,siteName:"DSquare Stories",title:legacy.title,description:legacy.synopsis,images:legacy.coverImageUrl?[{url:legacy.coverImageUrl,alt:legacy.title}]:[]},twitter:{card:"summary_large_image",title:legacy.title,description:legacy.synopsis,images:legacy.coverImageUrl?[legacy.coverImageUrl]:[]}};}
+ if(legacy){const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\\/+$/, "");const url=base+`/story/${encodeURIComponent(slug)}`;const image=base+`/api/og/story/${encodeURIComponent(slug)}`;return {title:legacy.title,description:legacy.synopsis,alternates:{canonical:url},openGraph:{type:"article",url,siteName:"DSquare Stories",title:legacy.title,description:legacy.synopsis,images:[{url:image,secureUrl:image,type:"image/png",width:1200,height:630,alt:legacy.title}]},twitter:{card:"summary_large_image",title:legacy.title,description:legacy.synopsis,images:[image]}};}
  const db=await createClient();
  if(!db)return {title:"Story | DSquare Stories"};
  const {data}=await db.from("stories").select("title,synopsis,cover_image_url,published_at,completion_status").eq("slug",slug).eq("status","published").maybeSingle();
@@ -23,7 +23,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const title=data.title||"Story";
  const description=(data.synopsis||"Read this story on DSquare Stories.").replace(/\s+/g," ").trim().slice(0,300);
  const url=new URL(`/story/${encodeURIComponent(slug)}`,process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").toString();
- const image=typeof data.cover_image_url==="string"&&/^https:\/\//i.test(data.cover_image_url)?data.cover_image_url:undefined;
+ const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\\/+$/, "");\n const image=base+`/api/og/story/${encodeURIComponent(slug)}`;
  return {
   title,
   description,
