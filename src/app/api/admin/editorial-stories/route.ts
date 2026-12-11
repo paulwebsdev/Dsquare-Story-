@@ -46,7 +46,7 @@ export async function POST(request:NextRequest){
  if(!owned)return NextResponse.json({error:"Choose one of the managed author accounts."},{status:400});
  const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)+"-"+crypto.randomUUID().slice(0,6);
  const status=b.status==="published"?"published":"draft";
- const {data:story,error}=await c.admin.from("stories").insert({author_id,title,slug,synopsis,category_id:b.category_id||null,cover_image_url:b.cover_image_url||null,status,published_at:status==="published"?new Date().toISOString():null,content_rating:["general","teen","mature"].includes(b.content_rating)?b.content_rating:"general",completion_status:"ongoing"}).select("id").single();
+ const {data:story,error}=await c.admin.from("stories").insert({author_id,title,slug,synopsis,category_id:b.category_id||null,cover_image_url:b.cover_image_url||null,status,published_at:status==="published"?new Date().toISOString():null,content_rating:["general","teen","mature"].includes(b.content_rating)?b.content_rating:"general",completion_status:["ongoing","completed","hiatus"].includes(b.completion_status)?b.completion_status:"ongoing"}).select("id").single();
  if(error)return NextResponse.json({error:error.message},{status:400});
  if(chapterTitle||chapterBody){
   if(chapterTitle.length<1||chapterBody.length<20){await c.admin.from("stories").delete().eq("id",story.id);return NextResponse.json({error:"If adding the first chapter, provide both its title and at least 20 characters of content."},{status:400});}
@@ -98,10 +98,10 @@ export async function PATCH(request:NextRequest){
   if(!story||!title||synopsis.length<20)return NextResponse.json({error:"Story not found or details are incomplete."},{status:400});
   const {data:owned}=await c.admin.from("editorial_author_accounts").select("user_id").eq("user_id",story.author_id).maybeSingle();
   if(!owned)return NextResponse.json({error:"This story is not part of a managed author."},{status:403});
-  const status=b.status==="published"?"published":"draft";
-  const {error}=await c.admin.from("stories").update({title,synopsis,cover_image_url:b.cover_image_url||null,category_id:b.category_id||null,status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);
+  const status=b.status==="published"?"published":"draft";const completion_status=["ongoing","completed","hiatus"].includes(b.completion_status)?b.completion_status:"ongoing";
+  const {error}=await c.admin.from("stories").update({title,synopsis,cover_image_url:b.cover_image_url||null,category_id:b.category_id||null,status,completion_status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);
   if(error)return NextResponse.json({error:error.message},{status:400});
-  await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_story_updated",target_type:"story",target_id:id,details:{title,status}});
+  await c.admin.from("admin_audit_logs").insert({admin_id:c.user.id,action:"editorial_story_updated",target_type:"story",target_id:id,details:{title,status,completion_status}});
   return NextResponse.json({ok:true});
  }
  return NextResponse.json({error:"Unknown update type."},{status:400});
