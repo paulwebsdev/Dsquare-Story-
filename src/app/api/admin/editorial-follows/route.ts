@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
+type Member={id:string;username:string|null;display_name:string|null;bio:string|null;avatar_url:string|null;is_writer:boolean;created_at?:string};
 const ADMIN_ID="f33ec3d0-bf28-4127-bb3e-c5998f329c56";
 async function context(){
  const session=await createClient();if(!session)return {error:"Authentication unavailable."};
@@ -19,16 +20,16 @@ export async function GET(request:NextRequest){
  const ids=(accounts||[]).map(a=>a.user_id);
  const {data:authors,error:authorError}=ids.length?await c.admin.from("profiles").select("id,username,display_name").in("id",ids):{data:[],error:null};
  if(authorError)return NextResponse.json({error:authorError.message},{status:500});
- let following:any[]=[];
+ let following:Member[]=[];
  if(authorId&&ids.includes(authorId)){
   const {data:rows,error:followError}=await c.admin.from("follows").select("following_id,created_at").eq("follower_id",authorId).order("created_at",{ascending:false});
   if(followError)return NextResponse.json({error:followError.message},{status:500});
   const targetIds=(rows||[]).map(row=>row.following_id);
   const {data:profiles,error:profileError}=targetIds.length?await c.admin.from("profiles").select("id,username,display_name,avatar_url,is_writer").in("id",targetIds):{data:[],error:null};
   if(profileError)return NextResponse.json({error:profileError.message},{status:500});
-  const map=new Map((profiles||[]).map(p=>[p.id,p]));following=(rows||[]).map(row=>({...map.get(row.following_id),created_at:row.created_at})).filter(p=>p.id);
+  const map=new Map((profiles||[]).map(p=>[p.id,p]));following=(rows||[]).flatMap(row=>{const profile=map.get(row.following_id);return profile?[{...profile,created_at:row.created_at}]:[];});
  }
- let search:any[]=[];
+ let search:Member[]=[];
  if(q.length>=2){
   const {data,error:searchError}=await c.admin.from("profiles").select("id,username,display_name,bio,avatar_url,is_writer").not("username","is",null).or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%").limit(30);
   if(searchError)return NextResponse.json({error:searchError.message},{status:500});
