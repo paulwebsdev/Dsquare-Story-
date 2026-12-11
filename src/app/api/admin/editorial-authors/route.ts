@@ -43,7 +43,7 @@ export async function POST(){
   const email=("editorial+"+item.username+"@dsquarestories.name.ng").toLowerCase();
   let user=usersByEmail.get(email);
   if(!user){
-   const {data,error}=await c.admin.auth.admin.createUser({email,password:crypto.randomUUID()+crypto.randomUUID()+"A9!",email_confirm:true,user_metadata:{display_name:item.display_name,editorial_managed:true},app_metadata:{editorial_managed:true}});
+   const {data,error}=await c.admin.auth.admin.createUser({email,password:crypto.randomUUID()+"-DsQ9!"+crypto.randomUUID().slice(0,12),email_confirm:true,user_metadata:{display_name:item.display_name,editorial_managed:true},app_metadata:{editorial_managed:true}});
    if(error)return NextResponse.json({error:"Could not create editorial account: "+error.message,created},{status:500});
    user=data.user;
   }
