@@ -58,7 +58,7 @@ export async function POST(){
    existingIds.add(uid);
   }
  }
- return NextResponse.json({created,count:already.size});
+ return NextResponse.json({created,count:existingIds.size});
 }
 export async function PATCH(request:NextRequest){
  const c=await clients();if("error" in c)return NextResponse.json({error:c.error},{status:401});
