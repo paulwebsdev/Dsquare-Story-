@@ -78,7 +78,7 @@ export default async function WriterPage({params}:{params:Promise<{username:stri
   </section>
 
   <section className="app-section writer-public-stats">
-   <div className="app-section-heading"><div><span className="eyebrow">COMMUNITY IMPACT</span><h2>Writer activity</h2><p>Engagement across this writer's published stories and chapters.</p></div></div>
+   <div className="app-section-heading"><div><span className="eyebrow">COMMUNITY IMPACT</span><h2>Writer activity</h2><p>Engagement across this writer&apos;s published stories and chapters.</p></div></div>
    <div className="analytics-grid">
     <div><strong>{publishedStories.length.toLocaleString()}</strong><span>Published stories</span></div>
     <div><strong>{totalChapters.toLocaleString()}</strong><span>Published chapters</span></div>
