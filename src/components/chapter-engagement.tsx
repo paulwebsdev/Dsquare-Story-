@@ -5,19 +5,19 @@ import {Heart,MessageCircle,Send} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {StoryShare} from "@/components/story-share";
 
-type CommentRow={id:string;user_id:string;body:string;created_at:string};
+type CommentRow={id:string;user_id:string;body:string;created_at:string;parent_id:string|null};
 type ProfileRow={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
 export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:string;chapterNumber:number;title:string}){
  const [userId,setUserId]=useState<string|null>(null);
  const [liked,setLiked]=useState(false);const [likes,setLikes]=useState(0);
  const [comments,setComments]=useState<CommentRow[]>([]);const [profiles,setProfiles]=useState<Record<string,ProfileRow>>({});
- const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
+ const [body,setBody]=useState("");const [replyTo,setReplyTo]=useState<CommentRow|null>(null);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
  const db=useMemo(()=>createClient(),[]);
  const load=useCallback(async()=>{
   const [{count},{data:{user}},{data:rows}]=await Promise.all([
    db.from("chapter_likes").select("id",{count:"exact",head:true}).eq("story_slug",storySlug).eq("chapter_number",chapterNumber),
    db.auth.getUser(),
-   db.from("chapter_comments").select("id,user_id,body,created_at").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("status","visible").order("created_at",{ascending:true})
+   db.from("chapter_comments").select("id,user_id,body,created_at,parent_id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("status","visible").order("created_at",{ascending:true})
   ]);
   setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
   if(user){const {data:mine}=await db.from("chapter_likes").select("id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",user.id).maybeSingle();setLiked(!!mine);}
@@ -34,16 +34,16 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
  }
  async function postComment(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!userId){setNotice("Sign in to comment on this chapter.");return;}if(!body.trim())return;
-  setBusy(true);setNotice("");const {error}=await db.from("chapter_comments").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim()});
-  if(error)setNotice("Your comment could not be posted. Please try again.");else{setBody("");await load();}setBusy(false);
+  setBusy(true);setNotice("");const {error}=await db.from("chapter_comments").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim(),parent_id:replyTo?.id||null});
+  if(error)setNotice("Your comment could not be posted. Please try again.");else{setBody("");setReplyTo(null);await load();}setBusy(false);
  }
  return <section className="chapter-engagement" aria-label="Chapter discussion">
   <div className="chapter-engagement-actions"><button type="button" onClick={()=>void toggleLike()} disabled={busy} aria-pressed={liked} className={liked?"chapter-like is-liked":"chapter-like"}><Heart size={18} fill={liked?"currentColor":"none"}/><span>{liked?"Liked":"Like"} · {likes}</span></button><a href="#chapter-comments"><MessageCircle size={18}/> Comment · {comments.length}</a></div>
   <StoryShare title={title}/>
   <div id="chapter-comments" className="chapter-comments"><div className="app-section-heading"><div><span className="eyebrow">CHAPTER {chapterNumber}</span><h2>Comments ({comments.length})</h2></div></div>
-   {userId?<form className="chapter-comment-form" onSubmit={postComment}><textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={3000} rows={3} placeholder="Share your thoughts about this chapter…" required/><button className="button button-dark" disabled={busy||!body.trim()}><Send size={16}/> Post comment</button></form>:<p className="chapter-signin-note"> <Link href="/login">Sign in</Link> to join the discussion.</p>}
+   {userId?<form className="chapter-comment-form" onSubmit={postComment}>{replyTo&&<p className="replying-to">Replying to a reader <button type="button" className="text-link" onClick={()=>setReplyTo(null)}>Cancel</button></p>}<textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={3000} rows={3} placeholder={replyTo?"Write a reply…":"Share your thoughts about this chapter…"} required/><button className="button button-dark" disabled={busy||!body.trim()}><Send size={16}/> {replyTo?"Post reply":"Post comment"}</button></form>:<p className="chapter-signin-note"> <Link href="/login">Sign in</Link> to join the discussion.</p>}
    {notice&&<p className="reader-message">{notice} {!userId&&<Link href="/login">Sign in</Link>}</p>}
-   <div className="chapter-comment-list">{comments.map(comment=>{const person=profiles[comment.user_id];return <article className="chapter-comment" key={comment.id}><div className="chapter-comment-avatar">{person?.avatar_url?<img src={person.avatar_url} alt=""/>:(person?.display_name||person?.username||"R").slice(0,1).toUpperCase()}</div><div><strong>{person?.display_name||person?.username||"DSquare reader"}</strong><time>{new Date(comment.created_at).toLocaleString()}</time><p>{comment.body}</p></div></article>})}{!comments.length&&<p className="muted">No comments yet. Start the conversation.</p>}</div>
+   <div className="chapter-comment-list">{comments.filter(comment=>!comment.parent_id).map(comment=>{const renderComment=(item:CommentRow,depth=0):React.ReactNode=>{const person=profiles[item.user_id];return <article className={depth?"chapter-comment chapter-comment-reply":"chapter-comment"} key={item.id}><div className="chapter-comment-avatar">{person?.avatar_url?<img src={person.avatar_url} alt=""/>:(person?.display_name||person?.username||"R").slice(0,1).toUpperCase()}</div><div><strong>{person?.display_name||person?.username||"DSquare reader"}</strong><time>{new Date(item.created_at).toLocaleString()}</time><p>{item.body}</p>{userId&&<button type="button" className="text-link" onClick={()=>{setReplyTo(item);setNotice("");}}>Reply</button>}{comments.filter(child=>child.parent_id===item.id).map(child=>renderComment(child,depth+1))}</div></article>;};return renderComment(comment);})}{!comments.length&&<p className="muted">No comments yet. Start the conversation.</p>}</div>
   </div>
  </section>;
 }
