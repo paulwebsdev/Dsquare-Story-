@@ -6,7 +6,7 @@ import {BookOpen,Compass,House,Menu,Moon,PenLine,Sun,UserRound,Wallet,X,Gift,Boo
 import {useTheme} from "@/components/theme-provider";
 import {NotificationLink} from "@/components/notification-link";
 import {createClient} from "@/lib/supabase/client";
-const links=[["Home","/",House],["Discover","/discover",Compass],["Following","/following",BookOpen],["People","/people",Users],["Clubs","/clubs",Users],["Write","/write",PenLine],["Competitions","/competitions",Trophy],["My Library","/library",Bookmark],["Offline","/offline",Download],["Profile","/profile/edit",UserRound],["Wallet","/wallet",Wallet],["Refer","/referrals",Gift]] as const;
+const links=[["Home","/",House],["Discover","/discover",Compass],["Following","/following",BookOpen],["People","/people",Users],["Clubs","/clubs",Users],["Write","/write",PenLine],["My Stories","/my-stories",BookOpen],["Competitions","/competitions",Trophy],["My Library","/library",Bookmark],["Offline","/offline",Download],["Profile","/profile/edit",UserRound],["Wallet","/wallet",Wallet],["Refer","/referrals",Gift]] as const;
 export function SiteHeader(){
  const [open,setOpen]=useState(false);
  const [signedIn,setSignedIn]=useState(false);
