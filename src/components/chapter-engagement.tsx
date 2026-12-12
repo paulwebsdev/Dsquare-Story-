@@ -24,7 +24,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
   const ids=[...new Set((rows||[]).map(row=>row.user_id))];
   if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);setProfiles(Object.fromEntries(((people||[]) as ProfileRow[]).map(person=>[person.id,person])));}
  },[db,storySlug,chapterNumber]);
- useEffect(()=>{const timer=window.setTimeout(()=>{void load();},0);return()=>window.clearTimeout(timer);},[load]);
+ useEffect(()=>{let channel:ReturnType<typeof db.channel>|null=null;let active=true;const timer=window.setTimeout(()=>{void load().then(()=>{if(!active)return;channel=db.channel("chapter-engagement-"+storySlug+"-"+chapterNumber).on("postgres_changes",{event:"*",schema:"public",table:"chapter_likes",filter:"story_slug=eq."+storySlug},()=>{void load();}).on("postgres_changes",{event:"*",schema:"public",table:"chapter_comments",filter:"story_slug=eq."+storySlug},()=>{void load();}).subscribe();});},0);return()=>{active=false;window.clearTimeout(timer);if(channel)void db.removeChannel(channel);};},[db,load,storySlug,chapterNumber]);
  async function toggleLike(){
   if(!userId){setNotice("Sign in to like this chapter.");return;}
   setBusy(true);setNotice("");
