@@ -35,7 +35,6 @@ export function ChapterReader(p:Props){
  useEffect(()=>{
   let active=true;
   loadedProgressKey.current=null;
-  setResumePercent(0);
   const db=createClient();
   (async()=>{
    const {data:{user}}=await db.auth.getUser();
@@ -71,7 +70,7 @@ export function ChapterReader(p:Props){
  },[p.storyId,p.chapterId]);
 
  useEffect(()=>{
-  if(!resumePercent||p.premium)return;
+  if(!resumePercent||p.premium||loadedProgressKey.current!==currentProgressKey)return;
   const timer=window.setTimeout(()=>{
    const max=document.documentElement.scrollHeight-window.innerHeight;
    if(max>0)window.scrollTo({top:max*resumePercent/100,behavior:"instant"});
