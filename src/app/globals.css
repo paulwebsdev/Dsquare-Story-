@@ -466,3 +466,15 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 @keyframes site-splash-spin{to{transform:rotate(360deg)}}
 @keyframes site-splash-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.site-splash,.site-splash-loader{animation:none}}
+
+
+/* Writer My Stories dashboard */
+.writer-story-card-main{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
+.writer-story-card-main>img,.writer-story-cover-placeholder{width:92px;height:118px;object-fit:cover;border-radius:11px;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center}
+.writer-story-card-main>div:last-child{display:grid;gap:6px;min-width:0}
+.writer-stories>article.writer-story{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.writer-stories>article.writer-story .analytics-grid{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.writer-stories>article.writer-story .analytics-grid>div{padding:10px;background:var(--soft);border-radius:10px}
+.writer-stories>article.writer-story .writer-actions{margin:0}
+.writer-stories>article.writer-story .writer-actions .button{min-height:38px}
+@media(max-width:520px){.writer-story-card-main{grid-template-columns:72px minmax(0,1fr)}.writer-story-card-main>img,.writer-story-cover-placeholder{width:72px;height:96px}.writer-stories>article.writer-story .analytics-grid{gap:7px}.writer-stories>article.writer-story .analytics-grid>div{padding:8px}.writer-stories>article.writer-story .writer-actions{align-items:stretch}.writer-stories>article.writer-story .writer-actions .button{width:100%}}
