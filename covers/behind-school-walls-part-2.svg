@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#101c3d"/><stop offset=".55" stop-color="#263b65"/><stop offset="1" stop-color="#080e20"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#c18b2b"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#ffd889"/><stop offset="1" stop-color="#9c622a"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="1600" fill="url(#bg)"/>
+<circle cx="600" cy="300" r="330" fill="#91a7d8" opacity=".08"/>
+<path d="M0 630L120 520 240 590 360 470 480 560 600 420 720 560 840 470 960 590 1080 500 1200 610V1050H0Z" fill="#111b34"/>
+<g opacity=".96" fill="#17243f" stroke="#6e7890" stroke-width="8">
+ <path d="M145 720V430L270 310H930L1055 430V720Z"/>
+ <path d="M385 720V245L600 110 815 245V720Z"/>
+ <path d="M440 720V280H760V720Z"/>
+ <path d="M220 720V470H350V720M850 720V470H980V720"/>
+</g>
+<g fill="url(#glass)" opacity=".9">
+ <path d="M475 320h75v110h-75zM650 320h75v110h-75zM475 475h75v110h-75zM650 475h75v110h-75z"/>
+ <path d="M245 500h55v100h-55zM315 500h25v100h-25zM870 500h55v100h-55zM940 500h25v100h-25z"/>
+</g>
+<g fill="#ffd889" opacity=".24" filter="url(#glow)"><rect x="455" y="290" width="300" height="330" rx="30"/></g>
+<path d="M0 760Q280 690 600 770T1200 760V1600H0Z" fill="#080f21" opacity=".78"/>
+<!-- silhouettes -->
+<g>
+ <path d="M140 1120Q150 900 260 850Q370 900 390 1120L430 1400H95Z" fill="#050a16"/>
+ <ellipse cx="270" cy="790" rx="100" ry="130" fill="#080d19"/>
+ <path d="M175 780Q165 650 275 640Q385 660 365 810Q340 730 275 735Q215 740 175 780Z" fill="#020611"/>
+ <path d="M780 1120Q800 900 925 850Q1050 910 1080 1400H735Z" fill="#050a16"/>
+ <ellipse cx="920" cy="790" rx="104" ry="132" fill="#080d19"/>
+ <path d="M820 760Q835 625 940 650Q1040 680 1020 810Q980 745 920 745Q860 745 820 760Z" fill="#020611"/>
+</g>
+<g stroke="#b98b42" stroke-width="5" opacity=".7"><path d="M95 1400H1105"/><path d="M145 1450H1055"/></g>
+<text x="600" y="1010" text-anchor="middle" fill="#f5f0e5" font-family="Georgia,serif" font-size="92" font-weight="bold" letter-spacing="3">BEHIND</text>
+<text x="600" y="1115" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="94" font-weight="bold" letter-spacing="2">SCHOOL WALLS</text>
+<path d="M250 1165H950" stroke="#d7ad61" stroke-width="3"/>
+<text x="600" y="1235" text-anchor="middle" fill="#fff1ce" font-family="Georgia,serif" font-size="47" letter-spacing="8">PART TWO</text>
+<text x="600" y="1305" text-anchor="middle" fill="#e8bd69" font-family="Georgia,serif" font-size="40" letter-spacing="4">SECRETS AND BETRAYALS</text>
+<text x="600" y="1510" text-anchor="middle" fill="#f6e7c9" font-family="Georgia,serif" font-size="42" letter-spacing="12">PAUL PEN</text>
+</svg>
