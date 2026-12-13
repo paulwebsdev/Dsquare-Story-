@@ -478,3 +478,113 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .writer-stories>article.writer-story .writer-actions{margin:0}
 .writer-stories>article.writer-story .writer-actions .button{min-height:38px}
 @media(max-width:520px){.writer-story-card-main{grid-template-columns:72px minmax(0,1fr)}.writer-story-card-main>img,.writer-story-cover-placeholder{width:72px;height:96px}.writer-stories>article.writer-story .analytics-grid{gap:7px}.writer-stories>article.writer-story .analytics-grid>div{padding:8px}.writer-stories>article.writer-story .writer-actions{align-items:stretch}.writer-stories>article.writer-story .writer-actions .button{width:100%}}
+
+
+/* Writer Studio refresh — clearer hierarchy, creator dashboard cards and mobile-first workspace */
+.writer-layout{max-width:1180px;padding-top:18px;padding-bottom:100px}
+.writer-page-hero{position:relative;overflow:hidden;margin:0 0 22px;padding:36px 34px 27px;border:0;border-radius:24px;background:linear-gradient(128deg,#172554 0%,#263b83 54%,#4168c9 100%);color:#fff;box-shadow:0 18px 45px rgba(28,48,105,.16)}
+.writer-page-hero:after{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-145px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08;pointer-events:none}
+.writer-page-hero .eyebrow{color:#c9d6ff;letter-spacing:2px}
+.writer-page-hero h1{position:relative;z-index:1;margin:8px 0 10px;font:850 clamp(34px,5vw,48px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-1.8px}
+.writer-page-hero>p{position:relative;z-index:1;max-width:650px;color:#e4eaff;font-size:14px;line-height:1.75}
+.writer-page-hero .writer-workflow-steps{position:relative;z-index:1;margin-top:24px}
+.writer-page-hero .writer-workflow-steps span{border-color:#ffffff26;background:#ffffff12;color:#f2f5ff;backdrop-filter:blur(8px)}
+.writer-page-hero .writer-workflow-steps b{background:#ffffff;color:#263b83}
+.writer-layout>.panel,.writer-layout>.writing-goals-panel,.writer-layout>.writer-announcements,.writer-layout>.story-collaborators,.writer-layout>.collaboration-inbox{border:1px solid var(--line);border-radius:19px;box-shadow:0 7px 24px rgba(20,35,70,.045)}
+.writer-layout .writing-goals-panel{padding:23px;margin:0 0 20px;background:var(--surface)}
+.writer-layout .writing-goals-panel h2{font:750 22px Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.writer-grid{grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:18px;margin:20px 0 28px;padding-bottom:0}
+.writer-create-panel,.writer-library-panel{padding:24px;background:var(--surface);border-radius:19px;box-shadow:0 7px 24px rgba(20,35,70,.045)}
+.writer-create-panel h2,.writer-library-panel h2{font:800 24px Inter,system-ui,sans-serif;letter-spacing:-.7px}
+.writer-create-panel .stack-form{gap:17px}
+.writer-create-panel .stack-form label,.writer-edit-form label,.chapter-form label{gap:8px}
+.writer-create-panel input,.writer-create-panel textarea,.writer-create-panel select,.writer-edit-form input,.writer-edit-form textarea,.writer-edit-form select,.chapter-form input,.chapter-form textarea,.chapter-form select{min-height:45px;border-radius:11px;padding:12px 13px;transition:border-color .18s,box-shadow .18s}
+.writer-create-panel textarea,.writer-edit-form textarea,.chapter-form textarea{line-height:1.7}
+.writer-create-panel input:focus,.writer-create-panel textarea:focus,.writer-create-panel select:focus,.writer-edit-form input:focus,.writer-edit-form textarea:focus,.writer-edit-form select:focus,.chapter-form input:focus,.chapter-form textarea:focus,.chapter-form select:focus{outline:0;border-color:#5578df;box-shadow:0 0 0 3px rgba(85,120,223,.14)}
+.writer-create-panel button[type=submit],.writer-edit-form button[type=submit],.chapter-form button[type=submit]{min-height:46px;border-radius:11px;font-weight:800}
+.writer-library-panel{position:sticky;top:84px}
+.writer-library-panel .writer-story{background:var(--bg);border-radius:14px;padding:16px}
+.writer-library-panel .writer-story:hover{border-color:#6d87df;transform:translateY(-1px)}
+.creator-progress-panel{gap:19px;padding:25px;margin:0 0 23px;background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 92%,#e9efff));}
+.creator-progress-panel .writer-editor-head h2{font:800 25px Inter,system-ui,sans-serif;letter-spacing:-.6px;margin:5px 0}
+.creator-progress-panel .story-status-badge{padding:9px 13px;border-radius:99px;background:#e8edff;color:#29458f;border:1px solid #d7e0ff;font-size:11px;letter-spacing:.8px}
+.creator-progress-panel .analytics-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;border:0}
+.creator-progress-panel .analytics-grid>div{min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.creator-progress-panel .analytics-grid strong{font:800 27px Inter,system-ui,sans-serif;color:#4263bd}
+.creator-progress-panel .analytics-grid span{font-size:11px;line-height:1.4}
+.creator-next-level{padding-top:18px}
+.creator-next-level h3{font:750 17px Inter,system-ui,sans-serif;margin:0 0 5px}
+.creator-next-level>p{font-size:12px;color:var(--muted);margin:0}
+.creator-requirement-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.creator-requirement>div:first-child{font-size:11px}
+.creator-requirement strong{font-size:11px;white-space:nowrap}
+.creator-progress-track{height:9px;background:color-mix(in srgb,#4968c6 12%,var(--line))}
+.creator-progress-track span{background:linear-gradient(90deg,#4968c6,#7595ed)}
+.creator-permissions strong{flex-basis:100%;font-size:13px}
+.creator-permissions span{background:var(--bg);border-color:var(--line);font-size:11px}
+.creator-achievements .achievement-earned{background:#e8f6ee;color:#176b3a;border-color:#c8ead5}
+.creator-achievements .achievement-locked{background:var(--bg)}
+.writer-editor{padding:25px;border-radius:20px;box-shadow:0 8px 28px rgba(20,35,70,.05)}
+.writer-editor-head{align-items:flex-start}
+.writer-editor-head h2{font:800 29px Inter,system-ui,sans-serif;letter-spacing:-.9px}
+.writer-editor-head .muted{font-size:12px;overflow-wrap:anywhere}
+.writer-editor-head>.writer-actions{justify-content:flex-end}
+.writer-editor>.analytics-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.writer-editor>.analytics-grid>div{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.writer-editor>.analytics-grid strong{font:800 25px Inter,system-ui,sans-serif;color:#4263bd}
+.writer-editor>.analytics-grid span{font-size:11px;line-height:1.4}
+.writer-trend{padding:18px 0 24px}
+.writer-trend h3{font:750 17px Inter,system-ui,sans-serif}
+.trend-bars{height:145px;gap:9px;padding:8px 5px 0}
+.trend-bars span{background:linear-gradient(180deg,#7896ed,#3e5fb8);border-radius:7px 7px 2px 2px}
+.writer-edit-form{max-width:none;padding:23px 0;gap:17px}
+.writer-edit-form h3,.chapter-editor h3{font:800 21px Inter,system-ui,sans-serif}
+.chapter-editor{padding-top:22px}
+.chapter-manage{margin:7px 0;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.chapter-manage>div:first-child{gap:5px}
+.chapter-manage strong{font-size:13px;line-height:1.5}
+.chapter-manage>div:last-child{gap:14px}
+.chapter-manage button{font-size:12px;font-weight:750}
+.chapter-form{margin-top:22px;padding:22px;border-radius:16px;background:var(--bg)}
+.chapter-form textarea{min-height:340px;font:16px/1.85 Georgia,serif}
+.writer-announcements{padding:22px!important;background:var(--surface)}
+.writer-announcements h2{font:800 22px Inter,system-ui,sans-serif}
+.story-collaborators,.collaboration-inbox{padding:21px!important;background:var(--surface)}
+.writer-layout .form-success{padding:13px 16px;border:1px solid #b8e2c6;border-radius:12px;background:#eefaf1;color:#176b3a;font-size:13px}
+@media(max-width:850px){.writer-grid{grid-template-columns:1fr}.writer-library-panel{position:static}.creator-progress-panel .analytics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ .writer-layout{width:calc(100% - 24px);padding-top:10px;padding-bottom:100px}
+ .writer-page-hero{padding:27px 19px 20px;border-radius:19px;margin-bottom:15px}
+ .writer-page-hero h1{font-size:35px;letter-spacing:-1.3px}
+ .writer-page-hero>p{font-size:12px;line-height:1.65}
+ .writer-page-hero:after{right:-190px}
+ .writer-workflow-steps{grid-template-columns:1fr 1fr;gap:7px}
+ .writer-page-hero .writer-workflow-steps span{justify-content:flex-start;font-size:9px;padding:7px 8px}
+ .writer-page-hero .writer-workflow-steps b{width:20px;height:20px;flex:0 0 20px}
+ .writer-layout .writing-goals-panel,.writer-create-panel,.writer-library-panel,.creator-progress-panel,.writer-editor{padding:16px;margin-bottom:15px;border-radius:16px}
+ .creator-progress-panel .writer-editor-head{gap:10px}
+ .creator-progress-panel .writer-editor-head h2{font-size:21px}
+ .creator-progress-panel .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .creator-progress-panel .analytics-grid>div{padding:11px}
+ .creator-progress-panel .analytics-grid strong{font-size:23px}
+ .creator-progress-panel .analytics-grid span{font-size:10px}
+ .creator-requirement-grid{grid-template-columns:1fr;gap:12px}
+ .creator-permissions{gap:7px}
+ .creator-permissions span{font-size:10px;padding:7px 9px}
+ .writer-editor-head{display:grid;grid-template-columns:1fr}
+ .writer-editor-head>.writer-actions{justify-content:flex-start}
+ .writer-editor-head h2{font-size:24px}
+ .writer-editor>.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
+ .writer-editor>.analytics-grid>div{padding:11px}
+ .writer-editor>.analytics-grid strong{font-size:23px}
+ .writer-editor>.analytics-grid span{font-size:10px}
+ .writer-edit-form{padding:18px 0}
+ .chapter-form{padding:15px}
+ .chapter-form textarea{min-height:260px}
+ .chapter-manage{align-items:stretch;padding:12px}
+ .chapter-manage>div:last-child{justify-content:flex-start;gap:18px}
+ .trend-bars{height:115px;gap:4px}
+ .trend-bars small{font-size:8px}
+ .writer-layout .writer-actions .button{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){.writer-library-panel .writer-story,.writer-create-panel button{transition:transform .18s,border-color .18s,box-shadow .18s}.writer-create-panel button:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(40,70,145,.16)}}
