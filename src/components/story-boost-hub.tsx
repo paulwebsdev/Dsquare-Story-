@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
+import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 import {StoryBoostManager} from "@/components/story-boost-manager";
 type Story={id:string;title:string;slug:string;status:string;synopsis:string|null;cover_image_url:string|null;completion_status:string};
-export function StoryBoostHub(){const [db]=useState(()=>createClient());const [stories,setStories]=useState<Story[]>([]);const [selected,setSelected]=useState<Story|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
- useEffect(()=>{let alive=true;async function load(){const {data:{user}}=await db.auth.getUser();if(!user){window.location.assign("/login?next=/boost");return;}const {data,error}=await db.from("stories").select("id,title,slug,status,synopsis,cover_image_url,completion_status").eq("author_id",user.id).order("updated_at",{ascending:false});if(!alive)return;if(error)setError(error.message);const list=(data||[]) as Story[];setStories(list);const wanted=new URLSearchParams(window.location.search).get("story");if(wanted){const found=list.find(s=>s.id===wanted);if(found)setSelected(found);}setLoading(false);}void load();return()=>{alive=false;};},[db]);
+export function StoryBoostHub(){const router=useRouter();const [db]=useState(()=>createClient());const [stories,setStories]=useState<Story[]>([]);const [selected,setSelected]=useState<Story|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ useEffect(()=>{let alive=true;async function load(){const {data:{user}}=await db.auth.getUser();if(!user){router.replace("/login?next=/boost");return;}const {data,error}=await db.from("stories").select("id,title,slug,status,synopsis,cover_image_url,completion_status").eq("author_id",user.id).order("updated_at",{ascending:false});if(!alive)return;if(error)setError(error.message);const list=(data||[]) as Story[];setStories(list);const wanted=new URLSearchParams(window.location.search).get("story");if(wanted){const found=list.find(s=>s.id===wanted);if(found)setSelected(found);}setLoading(false);}void load();return()=>{alive=false;};},[db,router]);
  const published=stories.filter(s=>s.status==="published");
  return <main className="container writer-layout boost-hub-page"><section className="page-hero writer-page-hero"><span className="eyebrow">PROMOTE YOUR WORK</span><h1>Boost a story</h1><p>Select one of your published stories, choose a promotion package and review the D-Coin cost before confirming.</p><div className="writer-actions"><Link className="button button-outline" href="/my-stories">← My Stories</Link><Link className="button button-dark" href="/my-promotions">My Promotions</Link></div></section>
  {error&&<p className="reader-message" role="alert">{error}</p>}
