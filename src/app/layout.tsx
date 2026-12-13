@@ -1,4 +1,4 @@
-import type {Metadata} from "next";
+import type {Metadata,Viewport} from "next";
 import "./globals.css";
 import {ThemeProvider} from "@/components/theme-provider";
 import {SiteHeader} from "@/components/site-header";
@@ -15,6 +15,7 @@ const siteStructuredData={
   {"@type":"WebSite","@id":siteUrl+"/#website","url":siteUrl,"name":"DSquare Stories","alternateName":"DSquare","publisher":{"@id":siteUrl+"/#organization"},"inLanguage":"en"}
  ]
 };
+export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#173d2b"};
 export const metadata:Metadata={
  metadataBase:new URL(siteUrl),
  title:{default:"DSquare Stories — Read, Imagine, Belong",template:"%s | DSquare Stories"},
