@@ -935,3 +935,80 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
   }
   .reader-back-to-top{bottom:88px!important}
 }
+
+
+/* Compact floating auto-scroll bar pinned to the top of the reader */
+.reader-autoscroll-dock{
+  position:fixed!important;
+  top:10px!important;
+  bottom:auto!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(430px,calc(100% - 20px))!important;
+  min-height:0!important;
+  padding:7px 9px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:9px!important;
+  border-radius:13px!important;
+  z-index:100000!important;
+  box-shadow:0 5px 22px rgba(17,39,76,.24)!important;
+}
+.reader-autoscroll-dock-status{
+  flex-direction:row!important;
+  justify-content:center!important;
+  gap:6px!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+.reader-autoscroll-dock-status strong{font-size:10px!important}
+.reader-autoscroll-dock-status small{display:none!important}
+.reader-autoscroll-live-dot{width:7px;height:7px;flex:0 0 7px}
+.reader-autoscroll-dock-speed{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:55px!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:5px!important;
+}
+.reader-autoscroll-dock-speed label{font-size:9px!important;white-space:nowrap}
+.reader-autoscroll-dock-speed input{
+  width:100%!important;
+  min-width:35px!important;
+  height:16px!important;
+  margin:0!important;
+  transform:none!important;
+}
+.reader-autoscroll-pause,.reader-autoscroll-stop{
+  min-height:32px!important;
+  padding:0 9px!important;
+  gap:4px!important;
+  border-radius:9px!important;
+  font-size:9px!important;
+  flex:0 0 auto!important;
+}
+.reader-toolbar{margin-top:62px!important}
+@media(max-width:700px){
+  .reader-autoscroll-dock{
+    top:calc(7px + env(safe-area-inset-top))!important;
+    width:calc(100% - 14px)!important;
+    padding:6px 7px!important;
+    gap:6px!important;
+    border-radius:12px!important;
+  }
+  .reader-autoscroll-dock-status{gap:4px!important}
+  .reader-autoscroll-dock-status strong{font-size:9px!important}
+  .reader-autoscroll-dock-speed{min-width:45px!important;gap:4px!important}
+  .reader-autoscroll-dock-speed label{font-size:8px!important}
+  .reader-autoscroll-pause,.reader-autoscroll-stop{
+    min-height:31px!important;
+    padding:0 7px!important;
+    font-size:8px!important;
+  }
+  .reader-toolbar{margin-top:58px!important}
+  .reader-back-to-top{bottom:14px!important}
+}
