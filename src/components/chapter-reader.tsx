@@ -1,162 +1,46 @@
 'use client';
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
-import {Bookmark,BookmarkCheck,Minus,Plus} from "lucide-react";
+import {ArrowLeft,ArrowUp,Bookmark,BookmarkCheck,Check,ChevronLeft,ChevronRight,Clock,Focus,Minus,Moon,Pause,Play,Plus,Settings2,Sun,Type} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {ChapterEngagement} from "@/components/chapter-engagement";
 import {PremiumUnlock} from "@/components/premium-unlock";
 import {OfflineChapterButton} from "@/components/offline-chapter-button";
-type Props={storyId:string;storyTitle:string;storySlug:string;chapterId:string;chapterNumber:number;title:string;body:string;previous:number|null;next:number|null;premium?:boolean;premiumPrice?:number};
+type Props={storyId:string;storyTitle:string;storySlug:string;chapterId:string;chapterNumber:number;totalChapters?:number;authorName?:string;title:string;body:string;previous:number|null;next:number|null;premium?:boolean;premiumPrice?:number};
 export function ChapterReader(p:Props){
- const [font,setFont]=useState(19);
- const [readerTheme,setReaderTheme]=useState("paper");
- const [lineHeight,setLineHeight]=useState(1.8);
- const [saved,setSaved]=useState(false);
- const [userId,setUserId]=useState<string|null>(null);
- const [message,setMessage]=useState("");
- const [resumePercent,setResumePercent]=useState(0);
- const progressTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const loadedProgressKey=useRef<string|null>(null);
- const currentProgressKey=p.storyId+":"+p.chapterId;
-
- useEffect(()=>{
-  const stored=Number(localStorage.getItem("dsquareweb-reader-font"));
-  const theme=localStorage.getItem("dsquare-reader-theme");
-  const spacing=Number(localStorage.getItem("dsquare-reader-line-height"));
-  const timer=window.setTimeout(()=>{
-   if(stored>=15&&stored<=27)setFont(stored);
-   if(["paper","sepia","night"].includes(theme||""))setReaderTheme(theme||"paper");
-   if([1.6,1.8,2].includes(spacing))setLineHeight(spacing);
-  },0);
-  return()=>window.clearTimeout(timer);
- },[]);
-
- useEffect(()=>{
-  let active=true;
-  loadedProgressKey.current=null;
-  const db=createClient();
-  (async()=>{
-   const {data:{user},error:authError}=await db.auth.getUser();
-   if(!active)return;
-   if(authError||!user){setUserId(null);return;}
-   const [{data:bookmark,error:bookmarkError},{data:existingProgress,error:progressError}]=await Promise.all([
-    db.from("bookmarks").select("story_id").eq("user_id",user.id).eq("story_id",p.storyId).maybeSingle(),
-    db.from("reading_progress").select("chapter_id,progress_percent").eq("user_id",user.id).eq("story_id",p.storyId).maybeSingle()
-   ]);
-   if(!active)return;
-   if(bookmarkError)setMessage("Your reading library could not be loaded.");
-   if(progressError){setMessage("Your saved reading position could not be loaded. Please refresh and try again.");return;}
-   setSaved(!!bookmark);
-   const isSameChapter=existingProgress?.chapter_id===p.chapterId;
-   const savedPercent=isSameChapter?Math.max(0,Math.min(100,Number(existingProgress?.progress_percent)||0)):0;
-   if(!isSameChapter){
-    const {error}=await db.from("reading_progress").upsert({
-     user_id:user.id,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:0,updated_at:new Date().toISOString()
-    },{onConflict:"user_id,story_id"});
-    if(error){setMessage("Your reading position could not be started. Please try again.");return;}
-   }
-   if(!active)return;
-   setResumePercent(savedPercent);
-   // Enable progress tracking immediately; don't wait for the separate history write.
-   loadedProgressKey.current=currentProgressKey;
-   setUserId(user.id);
-   void db.from("reading_history").upsert({
-    user_id:user.id,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:savedPercent,last_read_at:new Date().toISOString()
-   },{onConflict:"user_id,story_id,chapter_id"});
-  })().catch(()=>{if(active)setMessage("We couldn't load your reading progress. Please refresh and try again.");});
-  return()=>{
-   active=false;
-   if(progressTimer.current){clearTimeout(progressTimer.current);progressTimer.current=null;}
-  };
- },[p.storyId,p.chapterId,currentProgressKey]);
-
- useEffect(()=>{
-  if(resumePercent<=0||p.premium||loadedProgressKey.current!==currentProgressKey)return;
-  let cancelled=false;
-  const restore=async()=>{
-   try{await document.fonts?.ready;}catch{}
-   // Wait for the reader layout to settle before calculating its scroll range.
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(cancelled||loadedProgressKey.current!==currentProgressKey)return;
-    const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
-    if(max>0)window.scrollTo({top:max*resumePercent/100,behavior:"instant"});
-   }));
-  };
-  void restore();
-  return()=>{cancelled=true;};
- },[resumePercent,p.premium,currentProgressKey]);
-
- useEffect(()=>{
-  if(!userId||p.premium||loadedProgressKey.current!==currentProgressKey)return;
-  const db=createClient();
-  const getPercent=()=>{
-   const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
-   if(max===0)return 0;
-   return Math.max(0,Math.min(100,Math.round(window.scrollY/max*10000)/100));
-  };
-  const persist=async()=>{
-   if(loadedProgressKey.current!==currentProgressKey)return;
-   if(progressTimer.current){clearTimeout(progressTimer.current);progressTimer.current=null;}
-   const percent=getPercent();
-   const timestamp=new Date().toISOString();
-   const {error}=await db.from("reading_progress").upsert({
-    user_id:userId,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:percent,updated_at:timestamp
-   },{onConflict:"user_id,story_id"});
-   if(error){setMessage("We couldn't save your reading position. Check your connection and try again.");return;}
-   const {error:historyError}=await db.from("reading_history").upsert({
-    user_id:userId,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:percent,last_read_at:timestamp,completed_at:percent>=95?timestamp:null
-   },{onConflict:"user_id,story_id,chapter_id"});
-   if(historyError)setMessage("Your reading position was saved, but your reading history could not be updated.");
-  };
-  const schedule=()=>{
-   if(loadedProgressKey.current!==currentProgressKey)return;
-   if(progressTimer.current)clearTimeout(progressTimer.current);
-   progressTimer.current=setTimeout(()=>{void persist();},500);
-  };
-  const onVisibility=()=>{if(document.visibilityState==="hidden")void persist();};
-  const onPageHide=()=>{void persist();};
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("pagehide",onPageHide);
-  document.addEventListener("visibilitychange",onVisibility);
-  // Save an initial checkpoint after the reader is ready, then after each scroll.
-  const initial=window.setTimeout(()=>{void persist();},1200);
-  return()=>{
-   window.removeEventListener("scroll",schedule);
-   window.removeEventListener("pagehide",onPageHide);
-   document.removeEventListener("visibilitychange",onVisibility);
-   clearTimeout(initial);
-   if(progressTimer.current)void persist();
-  };
- },[userId,p.storyId,p.chapterId,p.premium,currentProgressKey]);
-
- async function toggleBookmark(){
-  if(!userId){setMessage("Sign in to save this story to your library.");return;}
-  const db=createClient();
-  if(saved){
-   const {error}=await db.from("bookmarks").delete().eq("user_id",userId).eq("story_id",p.storyId);
-   if(!error)setSaved(false);else setMessage("Could not remove bookmark. Please try again.");
-  }else{
-   const {error}=await db.from("bookmarks").upsert({user_id:userId,story_id:p.storyId},{onConflict:"user_id,story_id",ignoreDuplicates:true});
-   if(!error)setSaved(true);else setMessage("Could not save bookmark. Please try again.");
-  }
- }
- function changeFont(next:number){setFont(next);localStorage.setItem("dsquareweb-reader-font",String(next));}
- function changeTheme(){const next=readerTheme==="paper"?"sepia":readerTheme==="sepia"?"night":"paper";setReaderTheme(next);localStorage.setItem("dsquare-reader-theme",next);}
- function changeSpacing(){const next=lineHeight===1.6?1.8:lineHeight===1.8?2:1.6;setLineHeight(next);localStorage.setItem("dsquare-reader-line-height",String(next));}
- return <article className={"reader-content app-reader-content reader-theme-"+readerTheme}>
-  <div className="reader-tools">
-   <button className="icon-button" onClick={()=>changeFont(Math.max(15,font-1))} aria-label="Decrease text size"><Minus size={16}/></button>
-   <span>Text size{resumePercent>0?` · Resumed at ${Math.round(resumePercent)}%`:""}</span>
-   <button className="icon-button" onClick={()=>changeFont(Math.min(27,font+1))} aria-label="Increase text size"><Plus size={16}/></button>
-   <button className="icon-button" onClick={changeSpacing} aria-label="Change line spacing" title="Change line spacing">↕ {lineHeight.toFixed(1)}</button>
-   <button className="icon-button" onClick={changeTheme} aria-label="Change reading theme" title="Change reading theme">{readerTheme==="night"?"☾":readerTheme==="sepia"?"▤":"◐"}</button>
-   <OfflineChapterButton storyTitle={p.storyTitle} storySlug={p.storySlug} chapterId={p.chapterId} chapterNumber={p.chapterNumber} title={p.title} body={p.body} premium={p.premium}/>
-   <button className="reader-save" onClick={toggleBookmark}>{saved?<BookmarkCheck size={17}/>:<Bookmark size={17}/>} {saved?"Saved":"Save story"}</button>
-  </div>
-  <span className="eyebrow">CHAPTER {p.chapterNumber}</span><h1>{p.title}</h1>
-  {p.premium?<><PremiumUnlock chapterId={p.chapterId} price={p.premiumPrice||0}/><Link className="button button-outline" href={`/story/${p.storySlug}`}>Back to story</Link></>:<div className="reader-prose" style={{fontSize:font,lineHeight}}>{p.body.split(/\n\s*\n/).map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>}
+ const [font,setFont]=useState(19),[readerTheme,setReaderTheme]=useState("paper"),[lineHeight,setLineHeight]=useState(1.8),[fontFamily,setFontFamily]=useState("serif"),[readingWidth,setReadingWidth]=useState("normal");
+ const [saved,setSaved]=useState(false),[userId,setUserId]=useState<string|null>(null),[message,setMessage]=useState(""),[resumePercent,setResumePercent]=useState(0),[livePercent,setLivePercent]=useState(0),[settingsOpen,setSettingsOpen]=useState(false),[focusMode,setFocusMode]=useState(false),[autoScroll,setAutoScroll]=useState(false);
+ const progressTimer=useRef<ReturnType<typeof setTimeout>|null>(null),loadedProgressKey=useRef<string|null>(null),currentProgressKey=p.storyId+":"+p.chapterId;
+ const readMinutes=Math.max(1,Math.ceil(p.body.trim().split(/\s+/).filter(Boolean).length/220));
+ useEffect(()=>{const stored=Number(localStorage.getItem("dsquareweb-reader-font")),theme=localStorage.getItem("dsquare-reader-theme"),spacing=Number(localStorage.getItem("dsquare-reader-line-height")),family=localStorage.getItem("dsquare-reader-font-family"),width=localStorage.getItem("dsquare-reader-width");const timer=window.setTimeout(()=>{if(stored>=15&&stored<=27)setFont(stored);if(["paper","sepia","night"].includes(theme||""))setReaderTheme(theme||"paper");if([1.6,1.8,2].includes(spacing))setLineHeight(spacing);if(["serif","sans"].includes(family||""))setFontFamily(family||"serif");if(["narrow","normal","wide"].includes(width||""))setReadingWidth(width||"normal");},0);return()=>window.clearTimeout(timer);},[]);
+ useEffect(()=>{let active=true;loadedProgressKey.current=null;const db=createClient();(async()=>{const {data:{user},error:authError}=await db.auth.getUser();if(!active)return;if(authError||!user){setUserId(null);return;}const [{data:bookmark,error:bookmarkError},{data:existingProgress,error:progressError}]=await Promise.all([db.from("bookmarks").select("story_id").eq("user_id",user.id).eq("story_id",p.storyId).maybeSingle(),db.from("reading_progress").select("chapter_id,progress_percent").eq("user_id",user.id).eq("story_id",p.storyId).maybeSingle()]);if(!active)return;if(bookmarkError)setMessage("Your reading library could not be loaded.");if(progressError){setMessage("Your saved reading position could not be loaded. Please refresh and try again.");return;}setSaved(!!bookmark);const isSameChapter=existingProgress?.chapter_id===p.chapterId,savedPercent=isSameChapter?Math.max(0,Math.min(100,Number(existingProgress?.progress_percent)||0)):0;if(!isSameChapter){const {error}=await db.from("reading_progress").upsert({user_id:user.id,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:0,updated_at:new Date().toISOString()},{onConflict:"user_id,story_id"});if(error){setMessage("Your reading position could not be started. Please try again.");return;}}if(!active)return;setResumePercent(savedPercent);setLivePercent(savedPercent);loadedProgressKey.current=currentProgressKey;setUserId(user.id);void db.from("reading_history").upsert({user_id:user.id,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:savedPercent,last_read_at:new Date().toISOString()},{onConflict:"user_id,story_id,chapter_id"});})().catch(()=>{if(active)setMessage("We couldn't load your reading progress. Please refresh and try again.");});return()=>{active=false;if(progressTimer.current){clearTimeout(progressTimer.current);progressTimer.current=null;}};},[p.storyId,p.chapterId,currentProgressKey]);
+ useEffect(()=>{if(resumePercent<=0||p.premium||loadedProgressKey.current!==currentProgressKey)return;let cancelled=false;try{void document.fonts?.ready?.then(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{if(cancelled||loadedProgressKey.current!==currentProgressKey)return;const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);if(max>0)window.scrollTo({top:max*resumePercent/100,behavior:"instant"});}));});}catch{}return()=>{cancelled=true;};},[resumePercent,p.premium,currentProgressKey]);
+ useEffect(()=>{if(!userId||p.premium||loadedProgressKey.current!==currentProgressKey)return;const db=createClient();const getPercent=()=>{const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);return max?Math.max(0,Math.min(100,Math.round(window.scrollY/max*10000)/100)):0;};const persist=async()=>{if(loadedProgressKey.current!==currentProgressKey)return;if(progressTimer.current){clearTimeout(progressTimer.current);progressTimer.current=null;}const percent=getPercent();setLivePercent(percent);const timestamp=new Date().toISOString();const {error}=await db.from("reading_progress").upsert({user_id:userId,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:percent,updated_at:timestamp},{onConflict:"user_id,story_id"});if(error){setMessage("We couldn't save your reading position. Check your connection and try again.");return;}const {error:historyError}=await db.from("reading_history").upsert({user_id:userId,story_id:p.storyId,chapter_id:p.chapterId,progress_percent:percent,last_read_at:timestamp,completed_at:percent>=95?timestamp:null},{onConflict:"user_id,story_id,chapter_id"});if(historyError)setMessage("Your reading position was saved, but your reading history could not be updated.");};const schedule=()=>{if(loadedProgressKey.current!==currentProgressKey)return;setLivePercent(getPercent());if(progressTimer.current)clearTimeout(progressTimer.current);progressTimer.current=setTimeout(()=>{void persist();},500);};const onVisibility=()=>{if(document.visibilityState==="hidden")void persist();},onPageHide=()=>{void persist();};window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("pagehide",onPageHide);document.addEventListener("visibilitychange",onVisibility);const initial=window.setTimeout(()=>{void persist();},1200);return()=>{window.removeEventListener("scroll",schedule);window.removeEventListener("pagehide",onPageHide);document.removeEventListener("visibilitychange",onVisibility);clearTimeout(initial);if(progressTimer.current)void persist();};},[userId,p.storyId,p.chapterId,p.premium,currentProgressKey]);
+ useEffect(()=>{if(!autoScroll)return;const timer=window.setInterval(()=>window.scrollBy({top:1,behavior:"auto"}),45);return()=>window.clearInterval(timer);},[autoScroll]);
+ async function toggleBookmark(){if(!userId){setMessage("Sign in to save this story to your library.");return;}const db=createClient();if(saved){const {error}=await db.from("bookmarks").delete().eq("user_id",userId).eq("story_id",p.storyId);if(!error)setSaved(false);else setMessage("Could not remove bookmark. Please try again.");}else{const {error}=await db.from("bookmarks").upsert({user_id:userId,story_id:p.storyId},{onConflict:"user_id,story_id",ignoreDuplicates:true});if(!error)setSaved(true);else setMessage("Could not save bookmark. Please try again.");}}
+ function changeFont(n:number){setFont(n);localStorage.setItem("dsquareweb-reader-font",String(n));}
+ function setFamily(n:string){setFontFamily(n);localStorage.setItem("dsquare-reader-font-family",n);}
+ function setWidth(n:string){setReadingWidth(n);localStorage.setItem("dsquare-reader-width",n);}
+ function chooseTheme(n:string){setReaderTheme(n);localStorage.setItem("dsquare-reader-theme",n);}
+ function chooseSpacing(n:number){setLineHeight(n);localStorage.setItem("dsquare-reader-line-height",String(n));}
+ return <article className={"reader-content app-reader-content reader-theme-"+readerTheme+(focusMode?" reader-focus-mode":"")}>
+  <div className="reader-progress-track"><span style={{width:livePercent+"%"}}/></div>
+  <header className="reader-toolbar"><Link className="reader-back-link" href={"/story/"+p.storySlug}><ArrowLeft size={17}/><span>Back to story</span></Link><div className="reader-toolbar-center"><span>DSQUARE STORIES</span><small>YOUR READING SPACE</small></div><div className="reader-toolbar-actions"><button type="button" className={saved?"reader-tool-button is-active":"reader-tool-button"} onClick={()=>void toggleBookmark()} aria-label="Save story">{saved?<BookmarkCheck size={18}/>:<Bookmark size={18}/>}</button><button type="button" className={settingsOpen?"reader-tool-button is-active":"reader-tool-button"} onClick={()=>setSettingsOpen(v=>!v)} aria-expanded={settingsOpen} aria-label="Reading settings"><Settings2 size={18}/></button><button type="button" className={focusMode?"reader-tool-button is-active":"reader-tool-button"} onClick={()=>setFocusMode(v=>!v)} aria-pressed={focusMode} aria-label="Focus mode"><Focus size={18}/></button><OfflineChapterButton storyTitle={p.storyTitle} storySlug={p.storySlug} chapterId={p.chapterId} chapterNumber={p.chapterNumber} title={p.title} body={p.body} premium={p.premium}/></div></header>
+  <div className="reader-progress-caption"><span>Chapter progress</span><strong>{Math.round(livePercent)}%</strong><span>{p.totalChapters?"Chapter "+p.chapterNumber+" of "+p.totalChapters:"Chapter "+p.chapterNumber}</span></div>
+  {settingsOpen&&<section className="reader-settings-panel"><div className="reader-settings-heading"><div><span className="eyebrow">MAKE IT YOURS</span><h3>Reading settings</h3></div><button type="button" className="reader-settings-close" onClick={()=>setSettingsOpen(false)}>Done <Check size={15}/></button></div>
+   <div className="reader-setting-group"><span><Type size={15}/> Text size</span><div className="reader-setting-controls"><button type="button" onClick={()=>changeFont(Math.max(15,font-1))}><Minus size={16}/></button><strong>{font}px</strong><button type="button" onClick={()=>changeFont(Math.min(27,font+1))}><Plus size={16}/></button></div></div>
+   <div className="reader-setting-group"><span>Font style</span><div className="reader-choice-row"><button type="button" className={fontFamily==="serif"?"selected":""} onClick={()=>setFamily("serif")}>Serif</button><button type="button" className={fontFamily==="sans"?"selected":""} onClick={()=>setFamily("sans")}>Sans serif</button></div></div>
+   <div className="reader-setting-group"><span>Reading width</span><div className="reader-choice-row"><button type="button" className={readingWidth==="narrow"?"selected":""} onClick={()=>setWidth("narrow")}>Narrow</button><button type="button" className={readingWidth==="normal"?"selected":""} onClick={()=>setWidth("normal")}>Normal</button><button type="button" className={readingWidth==="wide"?"selected":""} onClick={()=>setWidth("wide")}>Wide</button></div></div>
+   <div className="reader-setting-group"><span>Line spacing</span><div className="reader-choice-row"><button type="button" className={lineHeight===1.6?"selected":""} onClick={()=>chooseSpacing(1.6)}>Compact</button><button type="button" className={lineHeight===1.8?"selected":""} onClick={()=>chooseSpacing(1.8)}>Relaxed</button><button type="button" className={lineHeight===2?"selected":""} onClick={()=>chooseSpacing(2)}>Spacious</button></div></div>
+   <div className="reader-setting-group"><span>Page appearance</span><div className="reader-theme-choices"><button type="button" className={readerTheme==="paper"?"selected":""} onClick={()=>chooseTheme("paper")}><Sun size={16}/> Paper</button><button type="button" className={readerTheme==="sepia"?"selected":""} onClick={()=>chooseTheme("sepia")}>▤ Sepia</button><button type="button" className={readerTheme==="night"?"selected":""} onClick={()=>chooseTheme("night")}><Moon size={16}/> Night</button></div></div>
+   <div className="reader-settings-footer"><button type="button" onClick={()=>setAutoScroll(v=>!v)}>{autoScroll?<Pause size={15}/>:<Play size={15}/>} {autoScroll?"Stop auto-scroll":"Start auto-scroll"}</button></div>
+  </section>}
+  <div className="reader-chapter-heading"><div className="reader-breadcrumb"><Link href={"/story/"+p.storySlug}>{p.storyTitle}</Link><ChevronRight size={14}/><span>Chapter {p.chapterNumber}</span></div><span className="reader-chapter-kicker">A DSQUARE STORIES ORIGINAL</span><h1>{p.title}</h1><div className="reader-chapter-meta"><span>By {p.authorName||"DSquare Stories writer"}</span><i/><span><Clock size={14}/> {readMinutes} min read</span><i/><span>Chapter {p.chapterNumber}{p.totalChapters?" of "+p.totalChapters:""}</span></div>{resumePercent>0&&<div className="reader-resume-note"><Check size={14}/> Your last reading position was restored ({Math.round(resumePercent)}%).</div>}</div>
+  {p.premium?<div className="reader-premium-card"><PremiumUnlock chapterId={p.chapterId} price={p.premiumPrice||0}/><Link className="button button-outline" href={"/story/"+p.storySlug}>Back to story</Link></div>:<div className={"reader-reading-card reader-width-"+readingWidth}><div className="reader-reading-card-top"><span>✦ &nbsp; ENJOY YOUR CHAPTER</span><button type="button" onClick={()=>setAutoScroll(v=>!v)}>{autoScroll?<Pause size={14}/>:<Play size={14}/>} {autoScroll?"Pause scroll":"Auto-scroll"}</button></div><div className={"reader-prose reader-prose-"+fontFamily} style={{fontSize:font,lineHeight}}>{p.body.split(/\n\s*\n/).map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div><div className="reader-end-mark"><span>✦</span><strong>END OF CHAPTER {p.chapterNumber}</strong><span>✦</span></div></div>}
   {message&&<p className="reader-message" role="status">{message} {message.includes("Sign in")&&<Link href="/login">Sign in</Link>}</p>}
-  <nav className="chapter-navigation">{p.previous?<Link className="button button-outline" href={`/story/${p.storySlug}/chapter/${p.previous}`}>← Previous</Link>:<span/>}{p.next?<Link className="button button-dark" href={`/story/${p.storySlug}/chapter/${p.next}`}>Next chapter →</Link>:<Link className="button button-dark" href={`/story/${p.storySlug}`}>Finish story</Link>}</nav>
+  {!p.premium&&<section className="reader-after-chapter"><div className="reader-finish-card"><span className="eyebrow">YOU MADE IT</span><h2>What did you think?</h2><p>Share your thoughts, show the writer some love, or continue the story.</p><div className="reader-finish-actions"><a href="#chapter-comments" className="reader-secondary-action">Join the discussion</a>{p.next?<Link className="reader-next-action" href={"/story/"+p.storySlug+"/chapter/"+p.next}>Continue to chapter {p.next} <ChevronRight size={17}/></Link>:<Link className="reader-next-action" href={"/story/"+p.storySlug}>Back to story <ChevronRight size={17}/></Link>}</div></div></section>}
+  <nav className="reader-chapter-navigation" aria-label="Chapter navigation">{p.previous?<Link href={"/story/"+p.storySlug+"/chapter/"+p.previous}><ChevronLeft size={18}/><span><small>PREVIOUS CHAPTER</small><strong>Chapter {p.previous}</strong></span></Link>:<Link href={"/story/"+p.storySlug}><ChevronLeft size={18}/><span><small>BACK TO STORY</small><strong>Story details</strong></span></Link>}{p.next?<Link className="reader-nav-next" href={"/story/"+p.storySlug+"/chapter/"+p.next}><span><small>UP NEXT</small><strong>Chapter {p.next}</strong></span><ChevronRight size={18}/></Link>:<Link className="reader-nav-next" href={"/story/"+p.storySlug}><span><small>YOU'RE ALL CAUGHT UP</small><strong>Finish story</strong></span><Check size={18}/></Link>}</nav>
   {!p.premium&&<ChapterEngagement storySlug={p.storySlug} chapterNumber={p.chapterNumber} title={p.title}/>}
+  <button type="button" className="reader-back-to-top" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label="Back to top"><ArrowUp size={18}/></button>
  </article>;
 }
