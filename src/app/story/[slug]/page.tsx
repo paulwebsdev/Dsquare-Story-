@@ -19,7 +19,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const url=base+`/story/${encodeURIComponent(slug)}`;
  const fallbackImage=base+`/api/og/story/${encodeURIComponent(slug)}`;
  if(legacy) {
-  const image=legacy.coverImageUrl||fallbackImage;
+  const image=fallbackImage;
   return {
    title:legacy.title,
    description:legacy.synopsis,
@@ -34,7 +34,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  if(!data)return {title:"Story | DSquare Stories",description:"Read stories on DSquare Stories."};
  const title=data.title||"Story";
  const description=(data.synopsis||"Read this story on DSquare Stories.").replace(/\s+/g," ").trim().slice(0,300);
- const image=typeof data.cover_image_url==="string"&&data.cover_image_url.trim()?data.cover_image_url.trim():fallbackImage;
+ const image=fallbackImage;
  return {
   title,
   description,
