@@ -17,8 +17,9 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const legacy=getLegacyStory(slug);
  const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://dsquarestories.name.ng").replace(/\/+$/, "");
  const url=base+`/story/${encodeURIComponent(slug)}`;
- const image=base+`/api/og/story/${encodeURIComponent(slug)}`;
+ const fallbackImage=base+`/api/og/story/${encodeURIComponent(slug)}`;
  if(legacy) {
+  const image=legacy.coverImageUrl||fallbackImage;
   return {
    title:legacy.title,
    description:legacy.synopsis,
@@ -29,10 +30,11 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  }
  const db=await createClient();
  if(!db)return {title:"Story | DSquare Stories"};
- const {data}=await db.from("stories").select("title,synopsis,published_at").eq("slug",slug).eq("status","published").maybeSingle();
+ const {data}=await db.from("stories").select("title,synopsis,published_at,cover_image_url").eq("slug",slug).eq("status","published").maybeSingle();
  if(!data)return {title:"Story | DSquare Stories",description:"Read stories on DSquare Stories."};
  const title=data.title||"Story";
  const description=(data.synopsis||"Read this story on DSquare Stories.").replace(/\s+/g," ").trim().slice(0,300);
+ const image=typeof data.cover_image_url==="string"&&data.cover_image_url.trim()?data.cover_image_url.trim():fallbackImage;
  return {
   title,
   description,
