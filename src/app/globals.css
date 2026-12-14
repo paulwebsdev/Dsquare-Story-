@@ -1080,3 +1080,48 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Chapter Auto Read controls */
+.reader-autoread-panel{
+  width:min(860px,calc(100% - 32px));
+  margin:0 auto 22px;
+  padding:17px 19px;
+  display:grid;
+  grid-template-columns:minmax(150px,1fr) minmax(220px,1.2fr) auto;
+  align-items:center;
+  gap:16px;
+  border:1px solid rgba(45,91,69,.16);
+  border-radius:18px;
+  background:linear-gradient(135deg,#f5faf6,#fff);
+  box-shadow:0 8px 26px rgba(24,58,42,.07);
+}
+.reader-autoread-title{display:flex;align-items:center;gap:11px;color:#24583d}
+.reader-autoread-title>div{display:grid;gap:3px}
+.reader-autoread-title strong{font-size:14px}
+.reader-autoread-title small{font-size:11px;color:#718078}
+.reader-autoread-options{display:flex;align-items:center;gap:14px;min-width:0}
+.reader-autoread-options label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#65756b;min-width:0}
+.reader-autoread-options select{max-width:170px;min-width:0;border:1px solid #dce6df;border-radius:8px;background:#fff;padding:7px;color:#263c30;font-size:11px}
+.reader-autoread-rate{grid-template-columns:auto auto!important;align-items:center}
+.reader-autoread-rate input{grid-column:1/-1;width:100%;min-width:80px;accent-color:#286344}
+.reader-autoread-rate strong{font-size:10px;color:#24583d}
+.reader-autoread-actions{display:flex;align-items:center;gap:7px}
+.reader-autoread-actions button{min-height:36px;padding:0 12px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:700}
+.reader-autoread-play{background:#24583d;color:white;border:1px solid #24583d}
+.reader-autoread-stop{background:#fff;color:#52635a;border:1px solid #dce6df}
+.reader-autoread-stop:disabled{opacity:.4;cursor:not-allowed}
+.reader-theme-night .reader-autoread-panel{background:#1e2923;border-color:#3b4b40}
+.reader-theme-night .reader-autoread-title{color:#a9d6b8}
+.reader-theme-night .reader-autoread-title small,.reader-theme-night .reader-autoread-options label{color:#b5c2b9}
+.reader-theme-night .reader-autoread-options select,.reader-theme-night .reader-autoread-stop{background:#26342b;color:#e5eee8;border-color:#46574b}
+@media(max-width:700px){
+ .reader-autoread-panel{width:calc(100% - 20px);margin-bottom:16px;padding:13px;grid-template-columns:1fr auto;gap:12px}
+ .reader-autoread-title{grid-column:1/-1}
+ .reader-autoread-options{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch;gap:8px}
+ .reader-autoread-options label{width:100%}
+ .reader-autoread-options select{max-width:none;width:100%}
+ .reader-autoread-rate{grid-template-columns:auto auto!important}
+ .reader-autoread-actions{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch}
+ .reader-autoread-actions button{min-width:74px;padding:0 9px}
+}
