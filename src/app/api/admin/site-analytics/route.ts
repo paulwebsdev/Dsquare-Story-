@@ -13,15 +13,15 @@ export async function GET(request:NextRequest){
  const {data:{user}}=await auth.auth.getUser();
  if(!user||(user.id!==ADMIN_ID&&user.app_metadata?.role!=="admin"))return NextResponse.json({error:"Administrator access required."},{status:403});
  const days=Number(request.nextUrl.searchParams.get("days")||7);
- const range=[1,7,30,90].includes(days)?days:7;
- const since=new Date(Date.now()-range*86400000).toISOString();
+ const range=[0,1,7,30,90].includes(days)?days:7;
+ const since=range===0?null:new Date(Date.now()-range*86400000).toISOString();
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!secret)return NextResponse.json({error:"Add SUPABASE_SERVICE_ROLE_KEY to the server environment."},{status:503});
  const admin=createSupabaseClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
- const [{data:sessions,error:sessionError},{data:events,error:eventError}]=await Promise.all([
-  admin.from("site_analytics_sessions").select("session_id,visitor_id,user_id,first_seen_at,last_seen_at,active_seconds,page_views,current_path,landing_path,referrer,device_type").gte("last_seen_at",since).order("last_seen_at",{ascending:false}).limit(1000),
-  admin.from("site_analytics_events").select("id,session_id,visitor_id,user_id,event_type,event_label,page_path,target_path,occurred_at").gte("occurred_at",since).order("occurred_at",{ascending:false}).limit(3000)
- ]);
+ const sessionsQuery=admin.from("site_analytics_sessions").select("session_id,visitor_id,user_id,first_seen_at,last_seen_at,active_seconds,page_views,current_path,landing_path,referrer,device_type").order("last_seen_at",{ascending:false}).limit(5000);
+ const eventsQuery=admin.from("site_analytics_events").select("id,session_id,visitor_id,user_id,event_type,event_label,page_path,target_path,occurred_at").order("occurred_at",{ascending:false}).limit(10000);
+ if(since){sessionsQuery.gte("last_seen_at",since);eventsQuery.gte("occurred_at",since);}
+ const [{data:sessions,error:sessionError},{data:events,error:eventError}]=await Promise.all([sessionsQuery,eventsQuery]);
  if(sessionError||eventError)return NextResponse.json({error:sessionError?.message||eventError?.message||"Analytics query failed."},{status:500});
  const userIds=Array.from(new Set((sessions||[]).map(s=>s.user_id).filter(Boolean) as string[]));
  const {data:profiles}=userIds.length?await admin.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
