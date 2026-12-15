@@ -75,8 +75,12 @@ export function AdminControlCenter(){
   ]);
   setStats({stories:all.count||0,published:pub.count||0,drafts:draft.count||0,profiles:people.count||0,writers:writers.count||0,categories:cats.count||0,reports:reports.count||0,chapters:chapterCount.count||0,comments:commentCount.count||0,views:views.count||0});
   setStories(storyRows.data||[]);setProfiles(profileRows.data||[]);setCategories(catRows.data||[]);setTags(tagRows.data||[]);setChapters(chapterRows.data||[]);setTickets(ticketRows.data||[]);setFeatured(featureRows.data||[]);setAds(adRows.data||[]);setSettings(settingRows.data||[]);setAudit(auditRows.data||[]);setCoinConfig(coinRows.data);setUserControls(controlRows.data||[]);setAnalyticsRows(analytics.data||[]);
-  const firstError=[all,pub,draft,people,writers,cats,reports,chapterCount,commentCount,views,storyRows,profileRows,catRows,tagRows,chapterRows,ticketRows,featureRows,adRows,settingRows,auditRows,coinRows,controlRows,analytics].find(x=>x.error);
-  if(firstError?.error)setNotice("Some dashboard data could not load: "+firstError.error.message);
+  const queryResults=[["All stories",all],["Published stories",pub],["Draft stories",draft],["Members",people],["Writers",writers],["Categories",cats],["Reports",reports],["Chapters",chapterCount],["Comments",commentCount],["Story views",views],["Story list",storyRows],["Member list",profileRows],["Category list",catRows],["Tag list",tagRows],["Chapter list",chapterRows],["Support tickets",ticketRows],["Featured content",featureRows],["Advertising campaigns",adRows],["Platform settings",settingRows],["Admin audit logs",auditRows],["D-Coin settings",coinRows],["Member controls",controlRows],["Analytics views",analytics]] as const;
+  const failedQueries=queryResults.filter(([,result])=>result.error);
+  if(failedQueries.length){
+   const details=failedQueries.map(([label,result])=>label+": "+(result.error?.message||"Unknown error"));
+   setNotice("Some dashboard data could not load ("+failedQueries.length+" section"+(failedQueries.length===1?"":"s")+"): "+details.join(" · "));
+  } else setNotice("");
   setLoading(false);
  }
  useEffect(()=>{const t=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(t)},[]);
