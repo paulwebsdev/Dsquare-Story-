@@ -33,6 +33,13 @@ export async function POST(request:NextRequest){
   const {error}=await admin.from("site_analytics_sessions").insert({session_id:sessionId,...sessionValues,first_seen_at:now});
   if(error)return NextResponse.json({error:"Could not start analytics session."},{status:500});
  }
+ // If a visitor signs in during this browser session, attach earlier anonymous
+ // events from this same session to that account. Do not overwrite events already
+ // attributed to another signed-in member.
+ if(user){
+  const {error:backfillError}=await admin.from("site_analytics_events").update({user_id:user.id}).eq("session_id",sessionId).is("user_id",null);
+  if(backfillError)return NextResponse.json({error:"Could not associate earlier visit activity with the signed-in account."},{status:500});
+ }
  if(eventType!=="heartbeat"){
   const label=typeof body.label==="string"?body.label.replace(/[\u0000-\u001f]/g," ").trim().slice(0,120):null;
   const targetPath=typeof body.targetPath==="string"?body.targetPath.replace(/[\u0000-\u001f]/g,"").slice(0,500):null;
