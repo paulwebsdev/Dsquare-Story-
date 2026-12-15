@@ -7,6 +7,7 @@ const ADMIN_ID="f33ec3d0-bf28-4127-bb3e-c5998f329c56";
 type ProfileRow={id:string;username:string|null;display_name:string|null};
 type SessionRow={session_id:string;visitor_id:string;user_id:string|null;first_seen_at:string;last_seen_at:string;active_seconds:number;page_views:number;current_path:string|null;landing_path:string|null;referrer:string|null;device_type:string};
 type EventRow={id:string;session_id:string;visitor_id:string;user_id:string|null;event_type:"page_view"|"click";event_label:string|null;page_path:string;target_path:string|null;occurred_at:string};
+type MemberEventRow={id:string;user_id:string;event_type:string;summary:string;entity_type:string|null;entity_id:string|null;entity_title:string|null;entity_path:string|null;occurred_at:string;metadata:Record<string,unknown>};
 function enrich<T extends {user_id:string|null}>(row:T,profiles:Map<string,ProfileRow>){const profile=row.user_id?profiles.get(row.user_id):undefined;return {...row,visitor_name:row.user_id?(profile?.display_name||profile?.username||"Signed-in member"):"Anonymous visitor",username:row.user_id?profile?.username||null:null};}
 export async function GET(request:NextRequest){
  const auth=await createClient();if(!auth)return NextResponse.json({error:"Authentication unavailable."},{status:503});
@@ -27,6 +28,10 @@ export async function GET(request:NextRequest){
  const {data:profiles}=userIds.length?await admin.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
  const profileRows=(profiles||[]) as ProfileRow[];
  const profileMap=new Map(profileRows.map(p=>[p.id,p]));
+ const memberQuery=admin.from("member_activity_events").select("id,user_id,event_type,summary,entity_type,entity_id,entity_title,entity_path,occurred_at,metadata").in("user_id",userIds).order("occurred_at",{ascending:false}).limit(10000);
+ if(since)memberQuery.gte("occurred_at",since);
+ const {data:memberEvents,error:memberError}=userIds.length?await memberQuery:{data:[],error:null};
+ if(memberError)return NextResponse.json({error:"Could not load account activity."},{status:500});
  const sessionRows=(sessions||[]) as SessionRow[];
  const eventRows=(events||[]) as EventRow[];
  const now=Date.now();
@@ -41,6 +46,6 @@ export async function GET(request:NextRequest){
  return NextResponse.json({
   range,
   summary:{visitors:visitorIds.size,sessions:sessionRows.length,activeVisitors:activeVisitorIds.size,pageViews,totalSeconds,averageSeconds:(sessions||[]).length?Math.round(totalSeconds/sessionRows.length):0},
-  topPages,sessions:sessionRows.map(row=>enrich(row,profileMap)),events:eventRows.map(row=>enrich(row,profileMap))
+  topPages,sessions:sessionRows.map(row=>enrich(row,profileMap)),events:eventRows.map(row=>enrich(row,profileMap)),memberEvents:(memberEvents||[]).map(row=>({...row,visitor_name:profileMap.get(row.user_id)?.display_name||profileMap.get(row.user_id)?.username||"Signed-in member",username:profileMap.get(row.user_id)?.username||null}))
  },{headers:{"Cache-Control":"private, no-store"}});
 }
