@@ -47,7 +47,9 @@ export function SiteAnalyticsTracker(){
    if(!(target instanceof Element))return;
    const element=target.closest("a,button,[role='button']");
    if(!element)return;
-   const isAnchor=element instanceof HTMLAnchorElement;\n   const rawLabel=element.getAttribute("aria-label")||element.getAttribute("title")||(isAnchor?"Link clicked":element.textContent||"Button clicked");\n   const label=rawLabel.replace(/\s+/g," ").trim().slice(0,120);
+   const isAnchor=element instanceof HTMLAnchorElement;
+   const rawLabel=element.getAttribute("aria-label")||element.getAttribute("title")||(isAnchor?"Link clicked":element.textContent||"Button clicked");
+   const label=rawLabel.replace(/\s+/g," ").trim().slice(0,120);
    let targetPath:string|null=null;
    if(element instanceof HTMLAnchorElement&&element.href){
     try{const url=new URL(element.href);targetPath=url.origin===location.origin?url.pathname.slice(0,400):"external:"+url.host+url.pathname.slice(0,300);}catch{}
