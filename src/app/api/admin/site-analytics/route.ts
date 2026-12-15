@@ -4,6 +4,10 @@ import {createClient} from "@/lib/supabase/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const ADMIN_ID="f33ec3d0-bf28-4127-bb3e-c5998f329c56";
+type ProfileRow={id:string;username:string|null;display_name:string|null};
+type SessionRow={session_id:string;visitor_id:string;user_id:string|null;first_seen_at:string;last_seen_at:string;active_seconds:number;page_views:number;current_path:string|null;landing_path:string|null;referrer:string|null;device_type:string};
+type EventRow={id:string;session_id:string;visitor_id:string;user_id:string|null;event_type:"page_view"|"click";event_label:string|null;page_path:string;target_path:string|null;occurred_at:string};
+function enrich<T extends {user_id:string|null}>(row:T,profiles:Map<string,ProfileRow>){const profile=row.user_id?profiles.get(row.user_id):undefined;return {...row,visitor_name:row.user_id?(profile?.display_name||profile?.username||"Signed-in member"):"Anonymous visitor",username:row.user_id?profile?.username||null:null};}
 export async function GET(request:NextRequest){
  const auth=await createClient();if(!auth)return NextResponse.json({error:"Authentication unavailable."},{status:503});
  const {data:{user}}=await auth.auth.getUser();
@@ -21,19 +25,19 @@ export async function GET(request:NextRequest){
  if(sessionError||eventError)return NextResponse.json({error:sessionError?.message||eventError?.message||"Analytics query failed."},{status:500});
  const userIds=Array.from(new Set((sessions||[]).map(s=>s.user_id).filter(Boolean) as string[]));
  const {data:profiles}=userIds.length?await admin.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
- const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+ const profileRows=(profiles||[]) as ProfileRow[];\n const profileMap=new Map(profileRows.map(p=>[p.id,p]));\n const sessionRows=(sessions||[]) as SessionRow[];\n const eventRows=(events||[]) as EventRow[];
  const now=Date.now();
- const visitorIds=new Set((sessions||[]).map(s=>s.visitor_id));
- const activeVisitorIds=new Set((sessions||[]).filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.visitor_id));
- const pageViews=(events||[]).filter(e=>e.event_type==="page_view").length;
- const totalSeconds=(sessions||[]).reduce((sum,s)=>sum+(s.active_seconds||0),0);
+ const visitorIds=new Set(sessionRows.map(s=>s.visitor_id));
+ const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.visitor_id));
+ const pageViews=eventRows.filter(e=>e.event_type==="page_view").length;
+ const totalSeconds=sessionRows.reduce((sum,s)=>sum+(s.active_seconds||0),0);
  const pageCounts=new Map<string,number>();
- for(const event of events||[])if(event.event_type==="page_view")pageCounts.set(event.page_path,(pageCounts.get(event.page_path)||0)+1);
+ for(const event of eventRows)if(event.event_type==="page_view")pageCounts.set(event.page_path,(pageCounts.get(event.page_path)||0)+1);
  const topPages=Array.from(pageCounts,([path,count])=>({path,count})).sort((a,b)=>b.count-a.count).slice(0,12);
- const enrich=(row:any)=>({...row,visitor_name:row.user_id?(profileMap.get(row.user_id)?.display_name||profileMap.get(row.user_id)?.username||"Signed-in member"):"Anonymous visitor",username:row.user_id?profileMap.get(row.user_id)?.username||null:null});
+ 
  return NextResponse.json({
   range,
-  summary:{visitors:visitorIds.size,sessions:(sessions||[]).length,activeVisitors:activeVisitorIds.size,pageViews,totalSeconds,averageSeconds:(sessions||[]).length?Math.round(totalSeconds/(sessions||[]).length):0},
-  topPages,sessions:(sessions||[]).map(enrich),events:(events||[]).map(enrich)
+  summary:{visitors:visitorIds.size,sessions:sessionRows.length,activeVisitors:activeVisitorIds.size,pageViews,totalSeconds,averageSeconds:(sessions||[]).length?Math.round(totalSeconds/sessionRows.length):0},
+  topPages,sessions:sessionRows.map(row=>enrich(row,profileMap)),events:eventRows.map(row=>enrich(row,profileMap))
  },{headers:{"Cache-Control":"private, no-store"}});
 }
