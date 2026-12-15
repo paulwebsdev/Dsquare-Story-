@@ -25,7 +25,10 @@ export async function GET(request:NextRequest){
  if(sessionError||eventError)return NextResponse.json({error:sessionError?.message||eventError?.message||"Analytics query failed."},{status:500});
  const userIds=Array.from(new Set((sessions||[]).map(s=>s.user_id).filter(Boolean) as string[]));
  const {data:profiles}=userIds.length?await admin.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
- const profileRows=(profiles||[]) as ProfileRow[];\n const profileMap=new Map(profileRows.map(p=>[p.id,p]));\n const sessionRows=(sessions||[]) as SessionRow[];\n const eventRows=(events||[]) as EventRow[];
+ const profileRows=(profiles||[]) as ProfileRow[];
+ const profileMap=new Map(profileRows.map(p=>[p.id,p]));
+ const sessionRows=(sessions||[]) as SessionRow[];
+ const eventRows=(events||[]) as EventRow[];
  const now=Date.now();
  const visitorIds=new Set(sessionRows.map(s=>s.visitor_id));
  const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.visitor_id));
