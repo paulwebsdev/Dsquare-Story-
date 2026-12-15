@@ -24,7 +24,18 @@ export async function GET(request:NextRequest){
  if(since){sessionsQuery.gte("last_seen_at",since);eventsQuery.gte("occurred_at",since);}
  const [{data:sessions,error:sessionError},{data:events,error:eventError}]=await Promise.all([sessionsQuery,eventsQuery]);
  if(sessionError||eventError)return NextResponse.json({error:sessionError?.message||eventError?.message||"Analytics query failed."},{status:500});
- const userIds=Array.from(new Set((sessions||[]).map(s=>s.user_id).filter(Boolean) as string[]));
+ // A browser session can span a sign-out/sign-in switch. Prefer the latest
+ // authenticated identity recorded on its events so the visit appears under
+ // the member who actually generated those actions.
+ const eventUserBySession=new Map<string,string>();
+ for(const event of [...(events||[])].sort((a,b)=>new Date(b.occurred_at).getTime()-new Date(a.occurred_at).getTime())){
+  if(event.user_id&&!eventUserBySession.has(event.session_id))eventUserBySession.set(event.session_id,event.user_id);
+ }
+ const effectiveUserId=(session:SessionRow)=>eventUserBySession.get(session.session_id)||session.user_id;
+ const userIds=Array.from(new Set([
+  ...(sessions||[]).map(s=>effectiveUserId(s)),
+  ...(events||[]).map(e=>e.user_id)
+ ].filter(Boolean) as string[]));
  const {data:profiles}=userIds.length?await admin.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
  const profileRows=(profiles||[]) as ProfileRow[];
  const profileMap=new Map(profileRows.map(p=>[p.id,p]));
@@ -35,8 +46,8 @@ export async function GET(request:NextRequest){
  const sessionRows=(sessions||[]) as SessionRow[];
  const eventRows=(events||[]) as EventRow[];
  const now=Date.now();
- const visitorIds=new Set(sessionRows.map(s=>s.user_id?"user:"+s.user_id:"browser:"+s.visitor_id));
- const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.user_id?"user:"+s.user_id:"browser:"+s.visitor_id));
+ const visitorIds=new Set(sessionRows.map(s=>effectiveUserId(s)?"user:"+effectiveUserId(s):"browser:"+s.visitor_id));
+ const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>effectiveUserId(s)?"user:"+effectiveUserId(s):"browser:"+s.visitor_id));
  const pageViews=eventRows.filter(e=>e.event_type==="page_view").length;
  const totalSeconds=sessionRows.reduce((sum,s)=>sum+(s.active_seconds||0),0);
  const pageCounts=new Map<string,number>();
@@ -46,6 +57,6 @@ export async function GET(request:NextRequest){
  return NextResponse.json({
   range,
   summary:{visitors:visitorIds.size,sessions:sessionRows.length,activeVisitors:activeVisitorIds.size,pageViews,totalSeconds,averageSeconds:(sessions||[]).length?Math.round(totalSeconds/sessionRows.length):0},
-  topPages,sessions:sessionRows.map(row=>enrich(row,profileMap)),events:eventRows.map(row=>enrich(row,profileMap)),memberEvents:(memberEvents||[]).map(row=>({...row,visitor_name:profileMap.get(row.user_id)?.display_name||profileMap.get(row.user_id)?.username||"Signed-in member",username:profileMap.get(row.user_id)?.username||null}))
+  topPages,sessions:sessionRows.map(row=>enrich({...row,user_id:effectiveUserId(row)},profileMap)),events:eventRows.map(row=>enrich(row,profileMap)),memberEvents:(memberEvents||[]).map(row=>({...row,visitor_name:profileMap.get(row.user_id)?.display_name||profileMap.get(row.user_id)?.username||"Signed-in member",username:profileMap.get(row.user_id)?.username||null}))
  },{headers:{"Cache-Control":"private, no-store"}});
 }
