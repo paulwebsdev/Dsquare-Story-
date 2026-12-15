@@ -30,8 +30,8 @@ export async function GET(request:NextRequest){
  const sessionRows=(sessions||[]) as SessionRow[];
  const eventRows=(events||[]) as EventRow[];
  const now=Date.now();
- const visitorIds=new Set(sessionRows.map(s=>s.visitor_id));
- const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.visitor_id));
+ const visitorIds=new Set(sessionRows.map(s=>s.user_id?"user:"+s.user_id:"browser:"+s.visitor_id));
+ const activeVisitorIds=new Set(sessionRows.filter(s=>now-new Date(s.last_seen_at).getTime()<=90000).map(s=>s.user_id?"user:"+s.user_id:"browser:"+s.visitor_id));
  const pageViews=eventRows.filter(e=>e.event_type==="page_view").length;
  const totalSeconds=sessionRows.reduce((sum,s)=>sum+(s.active_seconds||0),0);
  const pageCounts=new Map<string,number>();
