@@ -14,7 +14,7 @@ export function SiteTrafficDashboard(){
   catch(e){setError(e instanceof Error?e.message:"Could not load analytics.");}
   finally{setLoading(false);}
  },[days]);
- useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),30000);return()=>window.clearInterval(timer)},[refresh]);
+ useEffect(()=>{const initial=window.setTimeout(()=>void refresh(),0);const timer=window.setInterval(()=>void refresh(),30000);return()=>{window.clearTimeout(initial);window.clearInterval(timer);}},[refresh]);
  const filtered=useMemo(()=>{const q=search.trim().toLowerCase();if(!q)return data?.sessions||[];return (data?.sessions||[]).filter(s=>[s.visitor_name,s.username,s.visitor_id,s.user_id,s.current_path,s.landing_path].some(v=>String(v||"").toLowerCase().includes(q)));},[data,search]);
  const exportCsv=()=>{if(!data)return;const rows=[["Time","Visitor","Username","Event","Label","Page","Target"],...data.events.map(e=>[e.occurred_at,e.visitor_name,e.username,e.event_type,e.event_label,e.page_path,e.target_path])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="dsquare-visitor-activity.csv";a.click();URL.revokeObjectURL(url);};
  return <div className="site-traffic-page">
