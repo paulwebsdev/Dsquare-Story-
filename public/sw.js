@@ -1,10 +1,12 @@
 const CACHE="dsquare-offline-shell-v3";
-const OFFLINE="/offline";\nconst OFFLINE_WRITE="/offline/write";
-const PUBLIC_NAV=/^\/(?:$|discover\/?$|offline\/?$|story\/[a-z0-9-]+\/?$)/i;
+const OFFLINE="/offline";
+const OFFLINE_WRITE="/offline/write";
+const PUBLIC_NAV=/^\/(?:$|discover\/?$|offline(?:\/write)?\/?$|story\/[a-z0-9-]+\/?$)/i;
 const STATIC_PREFIX="/_next/static/";
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
-  try{await cache.add(new Request(OFFLINE,{cache:"reload"}));}catch{}\n  try{await cache.add(new Request(OFFLINE_WRITE,{cache:"reload"}));}catch{}
+  try{await cache.add(new Request(OFFLINE,{cache:"reload"}));}catch{}
+  try{await cache.add(new Request(OFFLINE_WRITE,{cache:"reload"}));}catch{}
  }).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",event=>{
@@ -44,7 +46,5 @@ self.addEventListener("fetch",event=>{
  }
 });
 self.addEventListener("message",event=>{
- if(event.data?.type==="CLEAR_OFFLINE_SHELL"){
-  event.waitUntil(caches.delete(CACHE));
- }
+ if(event.data?.type==="CLEAR_OFFLINE_SHELL")event.waitUntil(caches.delete(CACHE));
 });
