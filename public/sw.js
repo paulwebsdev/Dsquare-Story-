@@ -1,4 +1,4 @@
-const CACHE="dsquare-offline-shell-v3";
+const CACHE="dsquare-offline-shell-v4";
 const OFFLINE="/offline";
 const OFFLINE_WRITE="/offline/write";
 const PUBLIC_NAV=/^\/(?:$|discover\/?$|offline(?:\/write)?\/?$|story\/[a-z0-9-]+\/?$)/i;
