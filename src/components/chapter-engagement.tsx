@@ -15,12 +15,12 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
  const [body,setBody]=useState("");const [replyTo,setReplyTo]=useState<CommentRow|null>(null);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
  const db=useMemo(()=>createClient(),[]);
  const load=useCallback(async()=>{
-  const [{count},{data:{user}},{data:rows}]=await Promise.all([
+  const [{count},{data:{session}},{data:rows}]=await Promise.all([
    db.from("chapter_likes").select("id",{count:"exact",head:true}).eq("story_slug",storySlug).eq("chapter_number",chapterNumber),
    db.auth.getUser(),
    db.from("chapter_comments").select("id,user_id,body,created_at,parent_id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("status","visible").order("created_at",{ascending:true})
   ]);
-  setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
+  const user=session?.user||null;setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
   if(user){const {data:mine}=await db.from("chapter_likes").select("id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",user.id).maybeSingle();setLiked(!!mine);}
   const ids=[...new Set((rows||[]).map(row=>row.user_id))];
   if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);setProfiles(Object.fromEntries(((people||[]) as ProfileRow[]).map(person=>[person.id,person])));}
