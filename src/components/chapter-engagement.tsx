@@ -4,6 +4,7 @@ import Link from "next/link";
 import {Heart,MessageCircle,Send} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {StoryShare} from "@/components/story-share";
+import {enqueueOfflineAction,syncOfflineActions} from "@/lib/offline-action-queue";
 
 type CommentRow={id:string;user_id:string;body:string;created_at:string;parent_id:string|null};
 type ProfileRow={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
@@ -27,15 +28,18 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
  useEffect(()=>{let channel:ReturnType<typeof db.channel>|null=null;let active=true;const timer=window.setTimeout(()=>{void load().then(()=>{if(!active)return;channel=db.channel("chapter-engagement-"+storySlug+"-"+chapterNumber).on("postgres_changes",{event:"*",schema:"public",table:"chapter_likes",filter:"story_slug=eq."+storySlug},()=>{void load();}).on("postgres_changes",{event:"*",schema:"public",table:"chapter_comments",filter:"story_slug=eq."+storySlug},()=>{void load();}).subscribe();});},0);return()=>{active=false;window.clearTimeout(timer);if(channel)void db.removeChannel(channel);};},[db,load,storySlug,chapterNumber]);
  async function toggleLike(){
   if(!userId){setNotice("Sign in to like this chapter.");return;}
-  setBusy(true);setNotice("");
-  if(liked){const {error}=await db.from("chapter_likes").delete().eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("user_id",userId);if(error)setNotice("Could not remove your like.");else{setLiked(false);setLikes(n=>Math.max(0,n-1));}}
-  else{const {error}=await db.from("chapter_likes").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId});if(error)setNotice("Could not like this chapter. Please try again.");else{setLiked(true);setLikes(n=>n+1);}}
-  setBusy(false);
+  setBusy(true);setNotice("");const desired=!liked;
+  try{await enqueueOfflineAction({userId,kind:"chapter_like",desired,payload:{story_slug:storySlug,chapter_number:chapterNumber,user_id:userId}});setLiked(desired);setLikes(n=>Math.max(0,n+(desired?1:-1)));
+   if(navigator.onLine){window.dispatchEvent(new Event("dsquare-sync-start"));const result=await syncOfflineActions(db,userId);window.dispatchEvent(new Event("dsquare-sync-finished"));if(result.pending)setNotice("Your like is saved and will sync when the connection is stable.");}
+   else setNotice("Like saved on this device. It will sync when you reconnect.");
+  }catch{setNotice("Could not save your like on this device.");}finally{setBusy(false);}
  }
  async function postComment(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!userId){setNotice("Sign in to comment on this chapter.");return;}if(!body.trim())return;
-  setBusy(true);setNotice("");const {error}=await db.from("chapter_comments").insert({story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim(),parent_id:replyTo?.id||null});
-  if(error)setNotice("Your comment could not be posted. Please try again.");else{setBody("");setReplyTo(null);await load();}setBusy(false);
+  setBusy(true);setNotice("");const commentId=crypto.randomUUID();
+  try{await enqueueOfflineAction({userId,kind:"chapter_comment",payload:{id:commentId,story_slug:storySlug,chapter_number:chapterNumber,user_id:userId,body:body.trim(),parent_id:replyTo?.id||null,status:"visible"}});setBody("");setReplyTo(null);setNotice(navigator.onLine?"Comment saved. Syncing now…":"Comment saved on this device. It will post when you reconnect.");
+   if(navigator.onLine){window.dispatchEvent(new Event("dsquare-sync-start"));const result=await syncOfflineActions(db,userId);window.dispatchEvent(new Event("dsquare-sync-finished"));if(result.pending)setNotice("Comment is queued and will retry when the connection is stable.");else await load();}
+  }catch{setNotice("Could not save your comment on this device.");}finally{setBusy(false);}
  }
  return <section className="chapter-engagement" aria-label="Chapter discussion">
   <div className="chapter-engagement-actions"><button type="button" onClick={()=>void toggleLike()} disabled={busy} aria-pressed={liked} className={liked?"chapter-like is-liked":"chapter-like"}><Heart size={18} fill={liked?"currentColor":"none"}/><span>{liked?"Liked":"Like"} · {likes}</span></button><a href="#chapter-comments"><MessageCircle size={18}/> Comment · {comments.length}</a></div>
