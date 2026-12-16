@@ -19,7 +19,9 @@ export function OfflineChapterNavigator({storySlug,storyTitle}:{storySlug:string
 
   useEffect(()=>{
     const onClick=(event:MouseEvent)=>{
-      const connection=(navigator as Navigator & {connection?:{effectiveType?:string;saveData?:boolean}}).connection;\n      const weakConnection=!!connection?.saveData||["slow-2g","2g","3g"].includes(connection?.effectiveType||"");\n      if((navigator.onLine&&!weakConnection)||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const connection=(navigator as Navigator & {connection?:{effectiveType?:string;saveData?:boolean}}).connection;
+      const weakConnection=!!connection?.saveData||["slow-2g","2g","3g"].includes(connection?.effectiveType||"");
+      if((navigator.onLine&&!weakConnection)||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       const target=event.target as HTMLElement|null;
       const anchor=target?.closest("a[href]") as HTMLAnchorElement|null;
       if(!anchor)return;
