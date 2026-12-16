@@ -36,6 +36,7 @@ self.addEventListener("fetch",event=>{
     }
     return response;
    }catch{
+    if(url.pathname===OFFLINE_WRITE){const writerShell=await caches.match(OFFLINE_WRITE);if(writerShell)return writerShell;}
     if(PUBLIC_NAV.test(url.pathname)){
      const cached=await caches.match(request);
      if(cached)return cached;
