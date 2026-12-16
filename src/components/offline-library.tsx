@@ -2,14 +2,16 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {Trash2,BookOpen,Download,FileText,HardDrive,RefreshCw} from "lucide-react";
-import {deleteOfflineChapter,getOfflineChapters,getOfflineDrafts,getOfflineStorageEstimate,SavedOfflineChapter,SavedOfflineDraft} from "@/lib/offline-storage";
+import {deleteOfflineChapter,getOfflineChapters,getOfflineDrafts,getOfflineStorageEstimate} from "@/lib/offline-storage";
+import type {SavedOfflineChapter,SavedOfflineDraft} from "@/lib/offline-storage";
 import {getOfflineActions} from "@/lib/offline-action-queue";
 import type {OfflineAction} from "@/lib/offline-action-queue";
 
 function formatBytes(value:number){if(value<1024)return value+" B";if(value<1024*1024)return (value/1024).toFixed(1)+" KB";return (value/1024/1024).toFixed(1)+" MB";}
 export function OfflineLibrary(){
  const [items,setItems]=useState<SavedOfflineChapter[]>([]);
- const [drafts,setDrafts]=useState<SavedOfflineDraft[]>([]);\n const [actions,setActions]=useState<OfflineAction[]>([]);
+ const [drafts,setDrafts]=useState<SavedOfflineDraft[]>([]);
+ const [actions,setActions]=useState<OfflineAction[]>([]);
  const [storage,setStorage]=useState<{usage:number|null;quota:number|null}>({usage:null,quota:null});
  const [ready,setReady]=useState(false);
  const [selected,setSelected]=useState<SavedOfflineChapter|null>(null);
