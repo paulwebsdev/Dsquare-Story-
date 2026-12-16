@@ -1,6 +1,6 @@
 const CACHE="dsquare-offline-shell-v3";
 const OFFLINE="/offline";
-const PUBLIC_NAV=/^\/(?:$|discover\/?$|offline\/?$|story\/[a-z0-9-]+(?:\/chapter\/\d+)?\/?$)/i;
+const PUBLIC_NAV=/^\/(?:$|discover\/?$|offline\/?$|story\/[a-z0-9-]+\/?$)/i;
 const STATIC_PREFIX="/_next/static/";
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
