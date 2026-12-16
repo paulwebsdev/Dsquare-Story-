@@ -38,7 +38,7 @@ export function OfflineReadingAssistant(p:Props) {
       if (p.premium || !p.chapterBody) { setStatus("Premium chapters are not saved automatically."); return; }
       try {
         await saveOfflineChapter({
-          id:"current:"+p.storySlug+":"+p.chapterNumber,
+          id:p.chapterId,
           storyTitle:p.storyTitle,
           storySlug:p.storySlug,
           chapterNumber:p.chapterNumber,
