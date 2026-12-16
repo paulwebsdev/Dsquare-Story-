@@ -17,7 +17,7 @@ export function ChapterEngagement({storySlug,chapterNumber,title}:{storySlug:str
  const load=useCallback(async()=>{
   const [{count},{data:{session}},{data:rows}]=await Promise.all([
    db.from("chapter_likes").select("id",{count:"exact",head:true}).eq("story_slug",storySlug).eq("chapter_number",chapterNumber),
-   db.auth.getUser(),
+   db.auth.getSession(),
    db.from("chapter_comments").select("id,user_id,body,created_at,parent_id").eq("story_slug",storySlug).eq("chapter_number",chapterNumber).eq("status","visible").order("created_at",{ascending:true})
   ]);
   const user=session?.user||null;setLikes(count||0);setUserId(user?.id||null);setComments((rows||[]) as CommentRow[]);
