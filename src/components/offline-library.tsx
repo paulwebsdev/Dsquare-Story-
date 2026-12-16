@@ -3,7 +3,8 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 import {Trash2,BookOpen,Download,FileText,HardDrive,RefreshCw} from "lucide-react";
 import {deleteOfflineChapter,getOfflineChapters,getOfflineDrafts,getOfflineStorageEstimate,SavedOfflineChapter,SavedOfflineDraft} from "@/lib/offline-storage";
-import {getOfflineActions,OfflineAction} from "@/lib/offline-action-queue";
+import {getOfflineActions} from "@/lib/offline-action-queue";
+import type {OfflineAction} from "@/lib/offline-action-queue";
 
 function formatBytes(value:number){if(value<1024)return value+" B";if(value<1024*1024)return (value/1024).toFixed(1)+" KB";return (value/1024/1024).toFixed(1)+" MB";}
 export function OfflineLibrary(){
