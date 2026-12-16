@@ -8,6 +8,7 @@ type Props = {
   storyTitle:string;
   storySlug:string;
   chapterNumber:number;
+  chapterId:string;
   chapterTitle:string;
   chapterBody:string;
   premium?:boolean;
