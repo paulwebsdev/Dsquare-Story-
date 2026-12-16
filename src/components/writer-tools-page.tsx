@@ -1,0 +1,7 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {createClient} from "@/lib/supabase/client";
+import {WriterAnnouncementsManager} from "@/components/writer-announcements-manager";
+import {CollaborationInbox} from "@/components/collaboration-inbox";
+export function WriterToolsPage(){const [db]=useState(()=>createClient());const [userId,setUserId]=useState<string|null>(null);const [loading,setLoading]=useState(true);useEffect(()=>{let alive=true;async function load(){const {data:{user}}=await db.auth.getUser();if(!alive)return;if(!user){window.location.replace("/login?next=/writer-tools");return;}setUserId(user.id);setLoading(false);}void load();return()=>{alive=false;};},[db]);if(loading)return <main className="container"><div className="empty-state">Loading writer tools…</div></main>;return <main className="container writer-tools-page"><section className="page-hero writer-page-hero"><span className="eyebrow">EXTRA WRITER TOOLS</span><h1>Writer Tools</h1><p>Manage invitations to write with other people and share updates with your readers. These tools are separate from your writing workspace.</p><div className="writer-actions"><Link className="button button-dark" href="/write">← Back to writing</Link><Link className="button button-outline" href="/writer-level">My Writer Level</Link></div></section><CollaborationInbox userId={userId}/><WriterAnnouncementsManager/></main>;}
