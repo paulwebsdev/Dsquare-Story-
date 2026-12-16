@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
-import {Cloud,CloudOff,RefreshCw} from "lucide-react";
+import {CloudOff,RefreshCw} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {getOfflineActions,syncOfflineActions} from "@/lib/offline-action-queue";
 export function OfflineConnectionStatus(){
