@@ -52,7 +52,7 @@ export function OfflineReadingAssistant(p:Props) {
         return;
       }
       if (cancelled) return;
-      if (!navigator.onLine) { setStatus("Offline. This chapter is saved on this device."); return; }
+      if (!online) { setStatus("Offline. This chapter is saved on this device."); return; }
       if (preloadCount===0) { setStatus("This chapter is saved. Automatic preloading is turned off."); return; }
       const targets = p.upcomingNumbers.slice(0,preloadCount);
       if (!targets.length) { setStatus("This chapter is saved. There are no more chapters to prepare."); return; }
@@ -75,7 +75,7 @@ export function OfflineReadingAssistant(p:Props) {
     }
     void prepare();
     return ()=>{cancelled=true;};
-  },[p.storyTitle,p.storySlug,p.chapterNumber,p.chapterTitle,p.chapterBody,p.premium,p.upcomingNumbers,preloadCount]);
+  },[p.storyTitle,p.storySlug,p.chapterNumber,p.chapterTitle,p.chapterBody,p.premium,p.upcomingNumbers,preloadCount,online]);
 
   function changePreload(value:number) {
     setPreloadCount(value);
