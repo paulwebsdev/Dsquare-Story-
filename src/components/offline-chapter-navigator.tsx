@@ -46,10 +46,10 @@ export function OfflineChapterNavigator({storySlug,storyTitle}:{storySlug:string
 
   const close=()=>window.history.back();
   const move=(number:number)=>void openCached(number);
-  if(!chapter)return notice?<div className="offline-reader-notice" role="status"><CloudOff size={16}/><span>{notice}</span></div>:null;
+  if(!chapter)return notice?<div className="offline-reader-notice" role="status" style={{position:"fixed",zIndex:120,left:16,right:16,bottom:96,margin:"0 auto",maxWidth:520,padding:14,borderRadius:12,background:"var(--surface)",border:"1px solid var(--line)",boxShadow:"0 8px 30px #0002",display:"flex",gap:10,alignItems:"center"}}><CloudOff size={16}/><span>{notice}</span></div>:null;
 
-  return <div className="offline-chapter-overlay" role="dialog" aria-modal="true" aria-label="Offline chapter">
-    <header><button type="button" className="button button-outline" onClick={close}><ArrowLeft size={16}/> Back to reader</button><span><CloudOff size={15}/> Offline copy</span></header>
+  return <div className="offline-chapter-overlay" role="dialog" aria-modal="true" aria-label="Offline chapter" style={{position:"fixed",inset:0,zIndex:200,overflowY:"auto",background:"var(--surface)",color:"var(--ink)",padding:"max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))"}}>
+    <header style={{maxWidth:820,margin:"0 auto 18px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}><button type="button" className="button button-outline" onClick={close}><ArrowLeft size={16}/> Back to reader</button><span><CloudOff size={15}/> Offline copy</span></header>
     <article className="reader-content">
       <span className="eyebrow">{storyTitle} · CHAPTER {chapter.chapterNumber}</span>
       <h1>{chapter.title}</h1>
