@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {showToast} from "@/components/toast-notifications";
+import {showToast} from "@/components/toast-notifications";
 export function CreatorGift({creatorId,storyId}:{creatorId:string;storyId:string}){
  const [amount,setAmount]=useState(10);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [giftEligible,setGiftEligible]=useState<boolean|null>(null);
  useEffect(()=>{let active=true;const db=createClient();void db.rpc("get_creator_level_public",{p_creator_id:creatorId}).then(({data,error})=>{if(active)setGiftEligible(!error&&data?.can_receive_gifts===true);});return()=>{active=false;};},[creatorId]);
