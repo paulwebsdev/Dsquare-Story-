@@ -1613,3 +1613,19 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  .reader-progress-track span{transition:none}
 }
+
+
+/* Global activity pop-up notifications */
+.dsquare-toast-region{position:fixed;z-index:10000;top:calc(16px + env(safe-area-inset-top));right:16px;width:min(420px,calc(100vw - 28px));display:grid;gap:10px;pointer-events:none}
+.dsquare-toast{display:grid;grid-template-columns:34px minmax(0,1fr) 28px;align-items:center;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 16px 45px #101b1640;pointer-events:auto;animation:dsquare-toast-in .24s ease-out}
+.dsquare-toast-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:15px;background:var(--soft);color:var(--leaf)}
+.dsquare-toast p{margin:0;font-size:13px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.dsquare-toast>button{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.dsquare-toast>button:hover{background:var(--soft);color:var(--ink)}
+.dsquare-toast-success{border-left:4px solid #26965a}.dsquare-toast-success .dsquare-toast-icon{background:#e5f6eb;color:#197342}
+.dsquare-toast-error{border-left:4px solid #c74646}.dsquare-toast-error .dsquare-toast-icon{background:#ffeded;color:#b52e2e}
+.dsquare-toast-warning{border-left:4px solid #c58a26}.dsquare-toast-warning .dsquare-toast-icon{background:#fff4dd;color:#94600c}
+.dsquare-toast-info{border-left:4px solid var(--leaf)}
+@keyframes dsquare-toast-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.dsquare-toast-region{top:calc(10px + env(safe-area-inset-top));right:10px;width:calc(100vw - 20px)}.dsquare-toast{padding:12px;border-radius:13px}.dsquare-toast p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.dsquare-toast{animation:none}}
