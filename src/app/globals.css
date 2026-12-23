@@ -1571,3 +1571,45 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .writer-focus-mode .chapter-form{padding:clamp(16px,4vw,34px);border:1px solid var(--border,#e5e7eb);border-radius:18px;background:#fff}
 .writer-focus-mode .chapter-form>h3{font-size:1.5rem}
 @media(max-width:600px){.writer-chapter-writing-area{min-height:340px!important;padding:14px!important;font-size:1rem!important}.writer-focus-mode .writer-chapter-writing-area{min-height:60vh!important}}
+
+
+/* Reader experience refinement: calmer typography, clearer controls, stronger mobile comfort */
+.reader-content.app-reader-content{max-width:1120px;margin-inline:auto}
+.reader-reading-card{max-width:860px;margin:0 auto 28px;padding:clamp(18px,4vw,42px);border-radius:22px}
+.reader-prose{max-width:68ch;margin-inline:auto;padding:clamp(12px,2.5vw,26px) 0;font-size:inherit;line-height:inherit;overflow-wrap:anywhere}
+.reader-prose p{margin:0 0 1.45em;white-space:pre-wrap}
+.reader-prose p:last-child{margin-bottom:0}
+.reader-chapter-heading{max-width:900px;margin-inline:auto}
+.reader-chapter-heading h1{max-width:20ch;margin-inline:auto;line-height:1.16;text-wrap:balance}
+.reader-chapter-meta{flex-wrap:wrap;row-gap:9px}
+.reader-settings-panel{max-width:900px;margin:16px auto;padding:clamp(16px,3vw,26px);border-radius:18px}
+.reader-setting-group{gap:14px;padding:14px 0}
+.reader-setting-group>span{font-weight:650}
+.reader-choice-row button,.reader-theme-choices button{min-height:42px}
+.reader-toolbar-actions button,.reader-tool-button{touch-action:manipulation}
+.reader-progress-track{height:4px}
+.reader-progress-track span{transition:width .18s ease}
+.reader-progress-caption{max-width:900px;margin-inline:auto}
+.reader-finish-card{max-width:860px;margin-inline:auto;padding:clamp(22px,4vw,38px);border-radius:20px}
+.reader-chapter-navigation{max-width:860px;margin-inline:auto}
+.chapter-engagement{max-width:860px;margin-inline:auto}
+.chapter-comment-form textarea{min-height:110px;line-height:1.6}
+.chapter-comment{gap:13px;padding:17px 0}
+.chapter-comment p{line-height:1.65;overflow-wrap:anywhere}
+.reader-focus-mode .reader-toolbar-center,.reader-focus-mode .reader-back-link span{opacity:.55}
+.reader-focus-mode .reader-reading-card{max-width:760px}
+.reader-focus-mode .reader-chapter-heading{padding-top:28px}
+.reader-focus-mode .reader-after-chapter,.reader-focus-mode .reader-chapter-navigation,.reader-focus-mode .chapter-engagement{opacity:.72}
+@media(max-width:700px){
+ .reader-reading-card{padding:16px 15px 24px;border-radius:0}
+ .reader-prose{max-width:100%;padding:10px 1px 18px}
+ .reader-prose p{margin-bottom:1.35em}
+ .reader-chapter-heading h1{max-width:18ch}
+ .reader-settings-panel{margin:10px 10px 0}
+ .reader-finish-card{border-radius:16px}
+ .reader-focus-mode .reader-reading-card{padding-inline:20px}
+ .chapter-comment{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .reader-progress-track span{transition:none}
+}
