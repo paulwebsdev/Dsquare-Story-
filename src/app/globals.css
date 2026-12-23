@@ -1561,3 +1561,13 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .writer-checklist-items .is-complete b{background:#d8f2e1;color:#176b38}
 @media(max-width:750px){.writer-publish-checklist{grid-template-columns:1fr;padding:17px}.writer-checklist-items{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.writer-checklist-items{grid-template-columns:1fr}}
+
+
+/* Comfortable long-form chapter writing */
+.writer-chapter-writing-area{min-height:420px!important;padding:20px!important;font-size:1.02rem!important;line-height:1.85!important;letter-spacing:.005em;resize:vertical;background:#fff!important}
+.writer-focus-mode .writer-publish-checklist,.writer-focus-mode .writer-edit-form,.writer-focus-mode .writer-chapter-heading,.writer-focus-mode .writer-editor-head>div:first-child{display:none}
+.writer-focus-mode .chapter-editor{max-width:900px;margin:0 auto}
+.writer-focus-mode .writer-chapter-writing-area{min-height:65vh!important;font-size:1.08rem!important;line-height:1.95!important}
+.writer-focus-mode .chapter-form{padding:clamp(16px,4vw,34px);border:1px solid var(--border,#e5e7eb);border-radius:18px;background:#fff}
+.writer-focus-mode .chapter-form>h3{font-size:1.5rem}
+@media(max-width:600px){.writer-chapter-writing-area{min-height:340px!important;padding:14px!important;font-size:1rem!important}.writer-focus-mode .writer-chapter-writing-area{min-height:60vh!important}}
