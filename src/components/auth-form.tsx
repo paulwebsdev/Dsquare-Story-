@@ -1,9 +1,10 @@
 'use client';
 
-import {useState,type FormEvent} from "react";
+import {useEffect,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
+import {showToast} from "@/components/toast-notifications";
 
 type Mode="login"|"signup"|"forgot"|"reset";
 
@@ -13,6 +14,8 @@ export function AuthForm({mode}:{mode:Mode}){
   const [msg,setMsg]=useState("");
   const [err,setErr]=useState("");
   const [completed,setCompleted]=useState(false);
+  useEffect(()=>{if(msg)showToast(msg,"success");},[msg]);
+  useEffect(()=>{if(err)showToast(err,"error");},[err]);
 
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
