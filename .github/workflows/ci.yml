@@ -4,15 +4,58 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
 jobs:
   validate:
+    name: Install, lint, type-check and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run build
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+
+  live-smoke:
+    name: Live website availability
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for live site and check essential public endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://dsquarestories.name.ng"
+          for attempt in $(seq 1 30); do
+            code=$(curl -L -sS -o /tmp/dsquare-home.html -w "%{http_code}" --max-time 20 "$BASE/" || true)
+            if [ "$code" = "200" ] && grep -qi "DSquare Stories" /tmp/dsquare-home.html; then
+              echo "Homepage is responding with HTTP 200."
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              echo "Homepage did not become healthy. Last HTTP status: $code"
+              exit 1
+            fi
+            echo "Waiting for deployment/site readiness (attempt $attempt/30)..."
+            sleep 10
+          done
+          for path in /robots.txt /sitemap.xml; do
+            code=$(curl -L -sS -o /dev/null -w "%{http_code}" --max-time 20 "$BASE$path" || true)
+            if [ "$code" != "200" ]; then
+              echo "$path returned HTTP $code"
+              exit 1
+            fi
+            echo "$path returned HTTP 200."
+          done
