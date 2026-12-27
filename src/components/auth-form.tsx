@@ -52,7 +52,7 @@ export function AuthForm({mode}:{mode:Mode}){
         });
         if(error)throw error;
         if(data.session){
-          setMsg("Your account is ready. Welcome to DSquare Stories!");
+          showToast("Your account is ready. Welcome to DSquare Stories!", "success");
           router.push("/");
           router.refresh();
         }else{
@@ -62,6 +62,7 @@ export function AuthForm({mode}:{mode:Mode}){
         const db=createClient();
         const {error}=await db.auth.signInWithPassword({email,password});
         if(error)throw error;
+        showToast("Welcome back. You are signed in.", "success");
         router.push("/");
         router.refresh();
       }else if(mode==="forgot"){
